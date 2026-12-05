@@ -19,7 +19,7 @@ const typeOf = (record, kind) => kind === 'source'
 const excerpt = record => String(record.display_summary || record.body || '')
   .replace(/[#*_`>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130);
 
-export default function MemoryRepository({state = {}, repository = state.repository, onSelect, onSource, onClose, onExpand, onOpenBoard, onCreateFolder, onCreateBoard, onRenameFolder, onRenameBoard, onMoveFolder, onMoveBoard, presentation = 'dialog', uiState, onUiStateChange, active = true, cacheScope}) {
+export default function MemoryRepository({deployed = false, state = {}, repository = state.repository, onSelect, onSource, onClose, onExpand, onOpenBoard, onCreateFolder, onCreateBoard, onRenameFolder, onRenameBoard, onMoveFolder, onMoveBoard, presentation = 'dialog', uiState, onUiStateChange, active = true, cacheScope}) {
   const embedded = presentation === 'panel';
   const [localUi, setLocalUi] = useState(DEFAULT_UI);
   const ui = uiState || localUi;
@@ -118,7 +118,7 @@ export default function MemoryRepository({state = {}, repository = state.reposit
           </main>
         </>}
       </div>
-      <footer className="repository-footer"><LockKeyhole size={10}/><span>Encrypted · on this Mac</span>{embedded ? <InstrumentButton icon={Maximize2} label="Expand memory repository" onClick={onExpand}/> : <kbd>esc</kbd>}</footer>
+      <footer className="repository-footer"><LockKeyhole size={10}/><span>{deployed?'Encrypted · in this deployment':'Encrypted · on this Mac'}</span>{embedded ? <InstrumentButton icon={Maximize2} label="Expand memory repository" onClick={onExpand}/> : <kbd>esc</kbd>}</footer>
     </section>
   </div>;
 }

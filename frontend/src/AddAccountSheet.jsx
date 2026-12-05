@@ -12,7 +12,7 @@ const KINDS=[
 ];
 
 /** One account entry point. Directories and provider identifiers stay out of the form. */
-export default function AddAccountSheet({power,codex,demo=false,onOpenModels,onUsed,onPlanUsed}){
+export default function AddAccountSheet({power,codex,demo=false,deployed=false,onOpenModels,onUsed,onPlanUsed}){
   const [kind,setKind]=useState('');
   const [rows,setRows]=useState([]);
   const [preset,setPreset]=useState(null);
@@ -205,7 +205,7 @@ export default function AddAccountSheet({power,codex,demo=false,onOpenModels,onU
     <div className="add-account-kinds">{KINDS.map(item=><button key={item.id} type="button" disabled={demo||Boolean(busy)} onClick={()=>pick(item.id)}>
       <item.icon size={16}/><span><strong>{item.label}</strong><small>{item.note}</small></span>
       <ChevronRight size={14} className="is-into"/></button>)}</div>
-    <p className="add-account-foot">Your chats are saved on this Mac. Online services receive the messages you send them.</p>
+    <p className="add-account-foot">{deployed?'Chats are saved in this deployment\'s encrypted workspace.':'Your chats are saved on this Mac.'} Online services receive the messages you send them.</p>
     {demo&&<p role="status">Accounts cannot be changed in the example.</p>}
     {notice&&<p className="add-account-notice" role="status">{notice}</p>}
   </div>;
@@ -275,7 +275,7 @@ export default function AddAccountSheet({power,codex,demo=false,onOpenModels,onU
         :<input type="password" autoComplete="off" spellCheck={false} value={secret} aria-label="API key" placeholder="Paste your key"
           onChange={event=>setSecret(event.currentTarget.value)} onKeyDown={event=>{if(event.key==='Enter')void addEndpoint();}}/>}
       <button type="button" className="sheet-action" disabled={Boolean(busy)} onClick={()=>void addEndpoint()}><KeyRound size={14}/><span>{busy?'Adding…':`Connect ${preset.label}`}</span></button>
-      <p className="add-account-foot">Saved privately on this Mac.</p>
+      <p className="add-account-foot">{deployed?'Saved in this deployment only.':'Saved privately on this Mac.'}</p>
     </div>}
     {notice&&<p className="add-account-notice" role="status">{notice}</p>}
     {!!responders.filter(row=>row.group===kind).length&&<div className="add-account-row-list">{responders.filter(row=>row.group===kind).map(row=><div className="add-account-row" key={row.id}>

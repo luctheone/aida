@@ -4,11 +4,11 @@
 const SCREEN_LABELS = { awake: 'Screen unlocked', locked: 'Screen locked', asleep: 'Asleep' };
 const NOT_REPORTED = 'Not reported';
 
-export function describePresence(status = {}) {
+export function describePresence(status = {}, deployed = false) {
   const attended = status.attended !== false;
   const screen = SCREEN_LABELS[status.screen] || NOT_REPORTED;
   const lid = status.lid === true ? 'Open' : status.lid === false ? 'Closed' : NOT_REPORTED;
-  const label = attended ? 'At this Mac'
+  const label = deployed ? (attended ? 'This session is open' : 'Session idle') : attended ? 'At this Mac'
     : status.screen === 'locked' ? 'Screen locked'
       : status.screen === 'asleep' ? 'Asleep'
         : status.lid === false ? 'Lid closed'

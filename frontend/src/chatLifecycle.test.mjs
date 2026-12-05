@@ -10,14 +10,14 @@ const logic=source.slice(source.indexOf('  const current='),source.indexOf('  co
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return {promise,resolve,reject}};
 const tick=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve()};
 
-function fixture({modelsEnabled=true,provider,api=async()=>({}),Recorder=class{},speak=async()=>{},expressive=async()=>{},engine='system',spoken=false,stopSpeech=()=>{},initialMessages=[],selectedModel='',modelLoading=false,boardId=null,tools=false,responder='local'}={}){
+function fixture({modelsEnabled=true,deployed=false,provider,api=async()=>({}),Recorder=class{},speak=async()=>{},expressive=async()=>{},engine='system',spoken=false,stopSpeech=()=>{},initialMessages=[],selectedModel='',modelLoading=false,boardId=null,tools=false,responder='local'}={}){
   const state={text:'First prompt',messages:initialMessages.map(row=>({...row})),working:false,recording:false,transcribing:false,requestingMic:false,errors:[],activity:[],mutations:[]};
   const refs={generation:{current:0},run:{current:null},alive:{current:true},voiceGeneration:{current:0},voiceRun:{current:null},activity:{current:value=>state.activity.push(value)},spokenPreference:{current:spoken},enginePreference:{current:engine},input:{current:{focus(){}}},end:{current:null}};
   const hooks=[];
   const setters=Object.fromEntries(['Working','Recording','Transcribing','RequestingMic','Level','Open','SpeechPhase','SpeechStatus','SpeechTruncated','ProviderNote'].map(name=>[`set${name}`,value=>{state[name[0].toLowerCase()+name.slice(1)]=value;state.mutations.push(name)}]));
-  const env={...refs,...setters,boardId,modelsEnabled,modelPower:{state:{enabled:modelsEnabled,responder:{preferred:responder}}},tools,responder,responderName,hostedResponder:responder!=='local',canAnswer:modelsEnabled||responder!=='local',setTab:value=>{state.tab=value},apiClient:api,LocalVoiceRecorder:Recorder,chatProvider:provider,streamLocalChat:provider,speakLocal:speak,speakExpressive:expressive,stopSpeaking:stopSpeech,demo:false,memory:false,workspaceGeneration:'fixture-scope',selectedModel,modelLoading,useEffect:fn=>hooks.push(fn)};
+  const env={...refs,...setters,boardId,modelsEnabled,modelPower:{state:{enabled:modelsEnabled,responder:{preferred:responder}}},tools,responder,responderName,hostedResponder:responder!=='local',canAnswer:modelsEnabled||responder!=='local',setTab:value=>{state.tab=value},apiClient:api,LocalVoiceRecorder:Recorder,chatProvider:provider,streamLocalChat:provider,speakLocal:speak,speakExpressive:expressive,stopSpeaking:stopSpeech,demo:false,deployed,memory:false,workspaceGeneration:'fixture-scope',selectedModel,modelLoading,useEffect:fn=>hooks.push(fn)};
   const callbacks=new Function('env','state',`
-    const {modelsEnabled,canAnswer,hostedResponder,responderName,modelPower,setTab,generation,run,alive,voiceGeneration,voiceRun,activity,spokenPreference,enginePreference,input,end,apiClient,LocalVoiceRecorder,chatProvider,streamLocalChat,speakLocal,speakExpressive,stopSpeaking,demo,workspaceGeneration,selectedModel,modelLoading,useEffect,setWorking,setRecording,setTranscribing,setRequestingMic,setLevel,setOpen,setSpeechPhase,setSpeechStatus,setSpeechTruncated,setProviderNote}=env;
+    const {deployed,modelsEnabled,canAnswer,hostedResponder,responderName,modelPower,setTab,generation,run,alive,voiceGeneration,voiceRun,activity,spokenPreference,enginePreference,input,end,apiClient,LocalVoiceRecorder,chatProvider,streamLocalChat,speakLocal,speakExpressive,stopSpeaking,demo,workspaceGeneration,selectedModel,modelLoading,useEffect,setWorking,setRecording,setTranscribing,setRequestingMic,setLevel,setOpen,setSpeechPhase,setSpeechStatus,setSpeechTruncated,setProviderNote}=env;
     let text=state.text,messages=state.messages,open=false,working=false,contextId=env.boardId,memory=false,boardSensitive=false;
     let visibleMessages=messages.filter(row=>(row.boardId||null)===contextId);
     const permissions=null,workbench=null,selectedFolder='';
@@ -262,4 +262,16 @@ test('changing board cancels an in-flight reply and discards its late chunks',as
   event({type:'delta',text:'Late private reply'});done.resolve();await request;
   assert(!app.state.messages.some(row=>row.text.includes('Late private reply')));
   assert.equal(app.state.working,false);assert.equal(app.state.text,'');
+});
+
+test('a deployment without a responder says that instead of naming local models',async()=>{
+  let calls=0;
+  const app=fixture({modelsEnabled:false,deployed:true,provider:async()=>{calls++},api:async()=>{calls++}});
+  await app.send();
+  assert.equal(calls,0);
+  assert.equal(app.state.messages.length,0);
+  assert.equal(app.state.tab,'models');
+  assert.match(app.state.errors.at(-1),/deployment answers only when it ships a responder/);
+  assert.doesNotMatch(app.state.errors.at(-1),/Local models/,
+    'a browser visitor has no local models switch to turn on');
 });

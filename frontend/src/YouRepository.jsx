@@ -4,7 +4,7 @@ import {YOU_ROOT,buildYouAtlas,searchYouAreas} from './youModel.mjs';
 import './you.css';
 
 const plural=(count,word)=>`${count} ${word}${count===1?'':'s'}`;
-export default function YouRepository({repository,state,actions={},boardId,workspaceGeneration,onOpenBoard}) {
+export default function YouRepository({repository,state,actions={},boardId,workspaceGeneration,onOpenBoard,deployed=false}) {
   const [pending,setPending]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[expanded,setExpanded]=useState(()=>new Set()),[form,setForm]=useState(null),[name,setName]=useState(''),[sensitivity,setSensitivity]=useState('sensitive'),[selectedFolder,setSelectedFolder]=useState(null);
   const scope=useRef(workspaceGeneration),alive=useRef(true),saving=useRef(null),openAfterCreate=useRef(null);
   scope.current=workspaceGeneration;
@@ -47,7 +47,7 @@ export default function YouRepository({repository,state,actions={},boardId,works
   }
   return <section className="you-repository" aria-label="You personal repository" aria-busy={pending}>
     <div className="you-scroll">
-      {!root?<div className="you-onboarding"><span className="you-onboarding-icon"><Layers size={22}/></span><h3>Start your personal repository.</h3><p>Body, Face, Movement and Care. Empty boards to make your own, with room for any other area.</p><button className="you-primary" disabled={pending||!actions.onInitYou} onClick={()=>void work(async current=>{await actions.onInitYou();if(current())setExpanded(new Set())})}><Plus size={13}/>{pending?'Creating your areas…':'Create my personal repository'}</button><small>No scores. No assumptions.</small></div>:<>
+      {!root?<div className="you-onboarding"><span className="you-onboarding-icon"><Layers size={22}/></span><h3>{deployed?'Add areas to this example.':'Start your personal repository.'}</h3><p>Body, Face, Movement and Care. Empty boards to make your own, with room for any other area.</p><button className="you-primary" disabled={pending||!actions.onInitYou} onClick={()=>void work(async current=>{await actions.onInitYou();if(current())setExpanded(new Set())})}><Plus size={13}/>{pending?'Creating your areas…':deployed?'Create areas here':'Create my personal repository'}</button><small>No scores. No assumptions.</small></div>:<>
         {!collections.length&&<p className="you-no-results">No areas yet. Add an area to start.</p>}
         <div className="you-navigation">
           <label className="you-search"><Search size={13}/><input aria-label="Find a personal area" placeholder="Find any area…" value={query} onChange={event=>setQuery(event.target.value)}/>{query&&<button aria-label="Clear personal area search" onClick={()=>setQuery('')}><X size={12}/></button>}</label>
@@ -62,6 +62,6 @@ export default function YouRepository({repository,state,actions={},boardId,works
     </div>
     {form&&<form className="you-area-form" onSubmit={submit}><header><strong>{form.kind==='rename'?'Rename area':'New personal area'}</strong><button type="button" aria-label="Cancel personal area form" disabled={pending} onClick={()=>setForm(null)}><X size={13}/></button></header><p className="you-form-parent">In {byId.get(form.id)?.name||'You'}</p><input autoFocus aria-label="Personal area name" value={name} onChange={event=>setName(event.target.value)} placeholder="Name your area" maxLength={120} required disabled={pending}/>{form.kind!=='rename'&&<label>Privacy<select aria-label="Personal area privacy" value={sensitivity} disabled={pending} onChange={event=>setSensitivity(event.target.value)}><option value="sensitive">Sensitive · explicit chat access</option><option value="restricted">Restricted · intimate / personal</option></select></label>}<button className="you-primary" disabled={pending||!name.trim()}>{pending?'Saving…':form.kind==='rename'?'Save name':'Create area & board'}<ArrowUpRight size={12}/></button></form>}
     {root&&!form&&<div className="you-actions-bar">{currentFolder&&currentFolder.id!==YOU_ROOT&&<div className="you-area-actions"><span><MapPin size={11}/>{currentFolder.name}</span><button title="Rename area" aria-label="Rename personal area" disabled={pending||!actions.onRenameFolder} onClick={()=>begin('rename',currentFolder)}><PenLine size={13}/></button><button title="Add nested area" aria-label="Add nested personal area" disabled={pending||!actions.onCreateArea} onClick={()=>begin('create',currentFolder)}><Plus size={14}/></button></div>}<button className="you-primary you-add-area" aria-label="Add personal area" disabled={pending||!actions.onCreateArea} onClick={()=>begin('create',root)}><Plus size={14}/>Add an area<ArrowUpRight size={13}/></button></div>}
-    <footer className="you-footer"><LockKeyhole size={10}/><span>Encrypted · on this Mac</span><span role="status">{pending?'Saving…':<><ShieldCheck size={10}/>Private repository</>}</span></footer>
+    <footer className="you-footer"><LockKeyhole size={10}/><span>{deployed?'Encrypted · in this deployment':'Encrypted · on this Mac'}</span><span role="status">{pending?'Saving…':<><ShieldCheck size={10}/>{deployed?'Shared example':'Private repository'}</>}</span></footer>
   </section>;
 }

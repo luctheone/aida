@@ -187,7 +187,7 @@ function PlanMeters({plan}){
 }
 
 /** Usage: the plan windows the CLI reports, then what AIDA's own ledger measured. */
-function UsageSheet({plan,usage,error,onAddAccount,onRefresh,busy}){
+function UsageSheet({plan,usage,error,onAddAccount,onRefresh,busy,deployed=false}){
   const state=planState(plan);
   const credits=creditsLine(plan);
   return <div className="sheet-usage">
@@ -197,11 +197,11 @@ function UsageSheet({plan,usage,error,onAddAccount,onRefresh,busy}){
       {state.signedIn
         ?<><PlanMeters plan={plan}/>{credits&&<p className="plan-note">{credits}</p>}</>
         :<><p className="plan-note">Nothing is billed until a Codex row signs into its own AIDA home. Your own plan allowance stays where it is.</p>
-          <button type="button" className="sheet-action" onClick={onAddAccount}><Users size={14}/><span>Add account</span></button></>}
+          {onAddAccount&&<button type="button" className="sheet-action" onClick={onAddAccount}><Users size={14}/><span>Add account</span></button>}</>}
     </section>
     <div className="profile-sep" role="separator"/>
     <section className="usage-block">
-      <header><strong>This Mac</strong><small>Runs, tokens and reported cost per responder. Counts only — no prompt or answer text is recorded.</small></header>
+      <header><strong>{deployed?'This deployment':'This Mac'}</strong><small>Runs, tokens and reported cost per responder. Counts only — no prompt or answer text is recorded.</small></header>
       {(usage?.by_group||[]).map(row=><div className="usage-row" key={row.group}>
         <span>{GROUP_LABEL[row.group]||row.group}</span>
         <b>{row.requests} <i>runs</i></b>
@@ -243,7 +243,7 @@ function AccountSheet({plan,onAdd,onManage}){
     </section>
     <div className="profile-sep" role="separator"/>
     <section className="usage-block">
-      <button type="button" className="sheet-action" onClick={onAdd}><Plus size={14}/><span>Add account</span></button>
+      {onAdd&&<button type="button" className="sheet-action" onClick={onAdd}><Plus size={14}/><span>Add account</span></button>}
       <button type="button" className="sheet-quiet" onClick={onManage}><Settings size={13}/><span>Manage responders</span></button>
     </section>
   </div>;
@@ -254,7 +254,7 @@ function AccountSheet({plan,onAdd,onManage}){
  * There is no log-out item: logging the Mac out of Codex would take the operator's own login with it, which is
  * exactly what requirement 1 forbids. A row is signed out from Models, in its own AIDA home.
  */
-function ProfileMenu({open,chip,plan,usage,onModels,onAccount,onAddAccount,onUsage,onSettings,onPermissions}){
+function ProfileMenu({open,chip,plan,usage,onModels,onAccount,onAddAccount,onUsage,onSettings,onPermissions,deployed=false}){
   const state=planState(plan);
   return open&&<div className="profile-menu" role="menu" aria-label="Account">
     <button type="button" role="menuitem" className="profile-head" disabled={!state.userIdTail}
@@ -264,14 +264,14 @@ function ProfileMenu({open,chip,plan,usage,onModels,onAccount,onAddAccount,onUsa
       <span className="profile-who"><strong>{state.signedIn?state.who:chip.badge}</strong>
         <small>{state.signedIn?`${state.line} · ${state.plan}`:state.line}</small></span>
     </button>
-    <button type="button" role="menuitem" className="profile-add" onClick={onAddAccount}>
-      <Plus size={13}/><span>Add account…</span></button>
+    {!deployed&&<button type="button" role="menuitem" className="profile-add" onClick={onAddAccount}>
+      <Plus size={13}/><span>Add account…</span></button>}
     <button type="button" role="menuitem" onClick={onUsage}><Clock size={14}/><span>Usage</span>
       <em>{remainingLabel(plan)||(usage?.rows_total?`${usage.rows_total} ${usage.rows_total===1?'run':'runs'}`:'not reported')}</em></button>
     <button type="button" role="menuitem" onClick={onAccount}><CircleUser size={14}/><span>Account</span></button>
     <div className="profile-sep" role="separator"/>
     <button type="button" role="menuitem" onClick={onModels}><Sparkles size={14}/><span>Models and responders</span></button>
-    <button type="button" role="menuitem" onClick={onPermissions}><ShieldCheck size={14}/><span>Permissions</span></button>
+    {!deployed&&<button type="button" role="menuitem" onClick={onPermissions}><ShieldCheck size={14}/><span>Permissions</span></button>}
     <button type="button" role="menuitem" onClick={onSettings}><Settings size={14}/><span>Settings</span></button>
   </div>;
 }
@@ -283,7 +283,7 @@ function ModelMenu({open,demo,rows,busy,error,picked,needsSignIn,onPick,onAddAcc
       <button type="button" className="head-icon" aria-label="Refresh the model list" disabled={busy||demo} onClick={onRefresh}><RefreshCw size={13}/></button></div>
     {!rows.length&&<p className="model-group-empty">{demo?'The fictional example reports no models.'
       :busy?'Reading models…':error||'Could not load models. Check that you are signed in to the account and workspace this model belongs to.'}</p>}
-    {!rows.length&&needsSignIn&&!busy&&<button type="button" role="menuitem" className="model-signin" onClick={onAddAccount}>
+    {!rows.length&&needsSignIn&&!busy&&onAddAccount&&<button type="button" role="menuitem" className="model-signin" onClick={onAddAccount}>
       <Users size={13}/><span>Add account…</span></button>}
     {rows.map(row=>{const usable=row.selectable!==false;
       return <button type="button" role="menuitemradio" aria-checked={picked===row.name} disabled={!usable}
@@ -296,10 +296,10 @@ function ModelMenu({open,demo,rows,busy,error,picked,needsSignIn,onPick,onAddAcc
   </div>;
 }
 
-export default function AgentView({apiClient=api,workspaceGeneration='',demo=false,permissions,workbench,
+export default function AgentView({apiClient=api,workspaceGeneration='',demo=false,deployed=false,permissions,workbench,
   agentStatus,model='',responder=null,inventory=null,browserObscured=false,
   onOpenMemory,onLeaveAgent,onOpenBoard,settingsContent=null,onModelChange}){
-  const store=useMemo(()=>agentRunStore({apiClient,workspaceGeneration,demo}),[apiClient,workspaceGeneration,demo]);
+  const store=useMemo(()=>agentRunStore({apiClient,workspaceGeneration,demo,deployed}),[apiClient,workspaceGeneration,demo,deployed]);
   const planApi=useMemo(()=>createPlanAccountStore({apiClient,workspaceGeneration}),[apiClient,workspaceGeneration]);
   const codex=useMemo(()=>codexStore({apiClient,workspaceGeneration,demo}),[apiClient,workspaceGeneration,demo]);
   const state=React.useSyncExternalStore(store.subscribe,store.getSnapshot,store.getSnapshot);
@@ -620,7 +620,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
   // loaded/standby state would be a false claim about what is resident in memory.
   useEffect(()=>{if(menu==='model'&&!catalog)void readCatalog()},[menu,catalog,readCatalog]);
   useEffect(()=>{setCatalog(null)},[responderPreferred]);
-  const presence=describePresence(status);
+  const presence=describePresence(status,deployed);
   const attended=presence.attended;
   const sessions=state.threads||[];
   const waiting=status.waiting_approval||0;
@@ -633,7 +633,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
         onClick={()=>{setSidebarOpen(true);requestAnimationFrame(()=>search.current?.focus())}}><Search size={17}/></button>
       <button type="button" className={`rail-item ${waiting?'is-flagged':''}`} title={waiting?`${waiting} chats waiting on you`:'Nothing is waiting on you'}
         aria-label="Chats needing attention" onClick={()=>setSidebarOpen(true)}><Bell size={17}/>{waiting>0&&<em>{waiting}</em>}</button>
-      <button type="button" className={`rail-item ${sheet==='usage'?'is-on':''}`} title="Usage" aria-label="Usage on this Mac"
+      <button type="button" className={`rail-item ${sheet==='usage'?'is-on':''}`} title="Usage" aria-label={deployed?'Usage in this deployment':'Usage on this Mac'}
         onClick={()=>{setSheet('usage');setMenu('')}}><Clock size={17}/></button>
     </nav>
     <aside className="harness-sidebar" aria-label="Chats" inert={sidebarOpen?undefined:true}>
@@ -655,9 +655,9 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
             <small>{planCard.signedIn?`ChatGPT ${planCard.plan||'plan'}`:planCard.line}</small></span>
           <ChevronDown size={13}/>
         </button>
-        <ProfileMenu open={menu==='profile'} chip={chip} usage={accounts.usage} plan={plan}
+        <ProfileMenu deployed={deployed} open={menu==='profile'} chip={chip} usage={accounts.usage} plan={plan}
           onModels={()=>{setMenu('');openModels()}} onAccount={()=>{setMenu('');setSheet('account')}}
-          onAddAccount={openAddAccount}
+          onAddAccount={deployed?null:openAddAccount}
           onUsage={()=>{setMenu('');setSheet('usage')}} onSettings={()=>{setMenu('');setSheet('settings')}}
           onPermissions={()=>{setMenu('');showPermissions()}}/>
       </div>
@@ -691,10 +691,10 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
               <h2>{demo?'The fictional example is ready.':'What should we work on?'}</h2>
               <p>A chat keeps running when you leave this view. Choose a folder or share a browser tab or Mac window. AIDA shows its steps and asks for approval before acting.</p>
               <ul>
-                <li><Folder size={13}/>{saved?.selected_folder?`Coding folder: ${saved.selected_folder}`:'No coding folder chosen yet.'}</li>
+                <li><Folder size={13}/>{saved?.selected_folder?`Coding folder: ${saved.selected_folder}`:(deployed?'This deployment runs no coding folder.':'No coding folder chosen yet.')}</li>
                 {shared.browser&&<li><Globe size={13}/>{`Browser tab shared${workbench?.browser?.sharedTabId?' · ready':' · ended'}`}</li>}
                 {shared.computer&&<li><Gamepad2 size={13}/>{`Mac window shared${workbench?.computer?.target?' · ready':' · ended'}`}</li>}
-                {!saved?.tools_enabled&&<li><ShieldCheck size={13}/>{'Agent tools are off in Permissions.'}</li>}
+                {!saved?.tools_enabled&&<li><ShieldCheck size={13}/>{deployed?'This deployment grants no file or command tools.':'Agent tools are off in Permissions.'}</li>}
               </ul>
             </div>}
             {state.turns.map(turn=><Turn key={turn.id} turn={turn} onCitation={onOpenMemory}
@@ -738,16 +738,16 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
                 }}/>
               <div className="composer-row">
                 <div className="composer-left">
-                  <button type="button" className="composer-chip" title={saved?.selected_folder||'Choose a coding folder'}
+                  {!deployed&&<button type="button" className="composer-chip" title={saved?.selected_folder||'Choose a coding folder'}
                     onClick={()=>workbench?.available?void workbench.chooseFolder():showPermissions()}>
-                    <Folder size={13}/><span>{folderName(saved?.selected_folder)||'Folder'}</span></button>
-                  <button type="button" className={`composer-chip ${toolsShown?'is-on':''}`} aria-pressed={toolsShown} disabled={demo}
+                    <Folder size={13}/><span>{folderName(saved?.selected_folder)||'Folder'}</span></button>}
+                  {!deployed&&<button type="button" className={`composer-chip ${toolsShown?'is-on':''}`} aria-pressed={toolsShown} disabled={demo}
                     title={tool.title}
-                    onClick={()=>{if(tool.block){if(tool.route==='models')openModels();else showPermissions();return}setManualTools(!toolsShown)}}><ShieldCheck size={13}/>Tools</button>
+                    onClick={()=>{if(tool.block){if(tool.route==='models')openModels();else showPermissions();return}setManualTools(!toolsShown)}}><ShieldCheck size={13}/>Tools</button>}
                   <button type="button" className={`composer-chip ${memoryOn?'is-on':''}`} aria-pressed={memoryOn}
                     onClick={()=>setManualMemory(!memoryOn)}><BookOpen size={13}/>Memory</button>
                   {protectedAllowed&&memoryOn&&<button type="button" className={`composer-chip ${protectedOn?'is-on':''}`} aria-pressed={protectedOn}
-                    title="Protected records are encrypted here. Sending them leaves this Mac with the responder you chose." onClick={()=>setManualProtected(!protectedOn)}><Lock size={13}/>Protected</button>}
+                    title={`Protected records are encrypted here. Sending them leaves ${deployed?'this deployment':'this Mac'} with the responder you chose.`} onClick={()=>setManualProtected(!protectedOn)}><Lock size={13}/>Protected</button>}
                 </div>
                 <div className="composer-right">
                   {codexActive&&<button type="button" className={`composer-chip ${railOpen?'is-on':''}`} aria-pressed={railOpen}
@@ -758,7 +758,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
                   {busy||state.loading?<button type="button" className="composer-send is-stop" aria-label="Stop this run" onClick={()=>void stopTurn()}><Square size={13}/></button>
                     :<button type="button" className="composer-send" aria-label="Send message" disabled={!text.trim()||state.loading} onClick={()=>void send()}><ArrowUp size={15}/></button>}
                   <ModelMenu open={menu==='model'} demo={demo} rows={catalog?.rows||[]} busy={catalogBusy} error={catalog?.error||''}
-                    needsSignIn={needsSignIn} onAddAccount={openAddAccount}
+                    needsSignIn={needsSignIn} onAddAccount={deployed?null:openAddAccount}
                     picked={model||readInventory?.default_model||''}
                     onPick={name=>{setMenu('');onModelChange?.({model:name,responder:responderPreferred,inventory:readInventory})}}
                     onManage={()=>{setMenu('');openModels()}} onRefresh={()=>void readCatalog()}/>
@@ -811,14 +811,14 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
             <button type="button" className="head-icon" aria-label="Close" onClick={closeSheet}><X size={15}/></button>
           </header>
           <div className="sheet-body">
-            {sheet==='models'&&<ModelManager modelPower={modelPower} workspaceGeneration={workspaceGeneration} active
+            {sheet==='models'&&<ModelManager deployed={deployed} modelPower={modelPower} workspaceGeneration={workspaceGeneration} active
               apiClient={apiClient} selected={model} onSelect={name=>onModelChange?.({model:name,responder:responderPreferred,inventory:readInventory})}
               onInventory={value=>{setInventoryLocal(value);onModelChange?.({model,responder:responderPreferred,inventory:value})}}
               onLoading={()=>{}} onActivity={()=>{}} demo={demo}/>}
             {sheet==='usage'&&<UsageSheet plan={plan} usage={accounts.usage} error={accounts.error} busy={planBusy}
-              onAddAccount={openAddAccount} onRefresh={()=>void readPlan(true)}/>}
-            {sheet==='account'&&<AccountSheet plan={plan} onAdd={()=>setSheet('add')} onManage={()=>setSheet('models')}/>}
-            {sheet==='add'&&<AddAccountSheet power={modelPower} codex={codex} demo={demo}
+              onAddAccount={deployed?null:openAddAccount} onRefresh={()=>void readPlan(true)}/>}
+            {sheet==='account'&&<AccountSheet plan={plan} onAdd={deployed?null:()=>setSheet('add')} onManage={()=>setSheet('models')}/>}
+            {sheet==='add'&&<AddAccountSheet deployed={deployed} power={modelPower} codex={codex} demo={demo}
               onOpenModels={()=>setSheet('models')} onUsed={()=>void readPlan(true)}
               onPlanUsed={id=>{
                 // Existing runs keep their account and approvals; another login gets a fresh chat.

@@ -93,7 +93,7 @@ const threadTurns=(thread={})=>(thread.messages||[]).map((message,index)=>({
  * that started them. It holds no open socket: it reads the numbered log in short long-polls,
  * so closing the pane, losing the read or reloading the window only costs a cursor.
  */
-export function createAgentRunStore({apiClient,workspaceGeneration,demo=false,tailSeconds=12,
+export function createAgentRunStore({apiClient,workspaceGeneration,demo=false,deployed=false,tailSeconds=12,
   setTimeoutFn=setTimeout,clearTimeoutFn=clearTimeout,onActivity}={}){
   let snapshot={threads:[],threadsError:'',thread:null,focused:null,run:null,turns:[],cursor:0,
     tailing:false,loading:false,error:'',status:null,pendingApproval:null,decisionPending:false};
@@ -224,7 +224,7 @@ export function createAgentRunStore({apiClient,workspaceGeneration,demo=false,ta
   }
 
   async function start(input={}){
-    if(demo||!workspaceGeneration){emit({error:'Agent runs are available in the native app.'});return null}
+    if(demo||!workspaceGeneration){emit({error:deployed?'Agent runs need a responder in this deployment, and none is configured.':'Agent runs are available in the native app.'});return null}
     const prompt=text(input.prompt).trim();
     if(!prompt||snapshot.loading)return null;
     const threadId=input.thread_id||snapshot.thread?.id||null;

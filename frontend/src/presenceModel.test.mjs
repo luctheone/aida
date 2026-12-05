@@ -33,3 +33,11 @@ test('the policy states tool withdrawal, parked approvals and no power changes',
   assert.match(copy,/Quitting AIDA stops every run/);
   assert.doesNotMatch(copy,/hypnagogia/, 'the copy is generic, not about one named app');
 });
+
+test('a deployment labels its own session instead of claiming a Mac',()=>{
+  assert.equal(describePresence({attended:true},true).label,'This session is open');
+  assert.equal(describePresence({attended:false},true).label,'Session idle');
+  assert.equal(describePresence({attended:true,screen:'locked'},true).label,'This session is open',
+    'a deployment never reports this browser visitor as asleep');
+  assert.equal(describePresence({attended:true},false).label,'At this Mac');
+});

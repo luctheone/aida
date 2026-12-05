@@ -7,11 +7,12 @@ import {modelLabel} from './modelLabel.mjs';
 const size=value=>Number.isFinite(value)&&value>0?`${(value/1e9).toFixed(1)} GB`:null;
 
 /** Inventory and warming are explicit local operations; never download or start a server. */
-export default function ModelManager({active,apiClient,selected,onSelect,onInventory,onLoading,onActivity,disabled=false,demo=false,modelPower,workspaceGeneration}){
+export default function ModelManager({active,apiClient,selected,onSelect,onInventory,onLoading,onActivity,disabled=false,demo=false,deployed=false,modelPower,workspaceGeneration}){
   const [inventory,setInventory]=useState(null),[usage,setUsage]=useState(null),[refreshing,setRefreshing]=useState(false),[loading,setLoading]=useState(''),[cancelling,setCancelling]=useState(false),[error,setError]=useState('');
   const wasActive=useRef(false),alive=useRef(false),request=useRef(null),readEpoch=useRef(0),inventoryRef=useRef(onInventory),loadingRef=useRef(onLoading),activityRef=useRef(onActivity);
-  const modelsEnabled=demo||(modelPower?.state?.enabled===true&&!(modelPower?.pending&&modelPower?.target===false));
-  const responder=demo?'local':(modelPower?.state?.responder?.preferred||null);
+  const localPreview=demo&&!deployed;
+  const modelsEnabled=localPreview||(modelPower?.state?.enabled===true&&!(modelPower?.pending&&modelPower?.target===false));
+  const responder=localPreview?'local':(modelPower?.state?.responder?.preferred||null);
   inventoryRef.current=onInventory;loadingRef.current=onLoading;activityRef.current=onActivity;
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;readEpoch.current+=1;const id=request.current;request.current=null;if(id)void apiClient('/inference/cancel',{request_id:id.id}).catch(()=>{});loadingRef.current?.(false);activityRef.current?.(null)}},[apiClient]);
   // Each responder has its own catalog, so a switch must never leave the other one listed.
@@ -68,22 +69,22 @@ export default function ModelManager({active,apiClient,selected,onSelect,onInven
   const current=selected||inventory?.default_model;
   const draw=usage?.codex,meteredDraw=usage?.metered,bridgeDraw=usage?.bridge;
   const spend=Number(meteredDraw?.total_cost_credits||0);
-  const title=demo?'Model inventory':plan?'Your Codex plan':bridge?`${policy.name} · local bridge`
+  const title=deployed?'This deployment':demo?'Model inventory':plan?'Your Codex plan':bridge?`${policy.name} · local bridge`
     :metered?`${policy.name} · metered`:'On this Mac';
-  const blurb=demo?'Fictional model inventory':plan?'Codex answers; the local model is never used as a fallback.'
+  const blurb=deployed?'AIDA arranges and searches records here. Answering needs a responder in its deployment.':demo?'Fictional model inventory':plan?'Codex answers; the local model is never used as a fallback.'
     :bridge?`Your proxy on this Mac answers; AIDA starts nothing and loads no weights here.`
     :metered?`Billed per token with your own key. Nothing loads on this Mac, and no other responder is substituted.`
     :'Choose an installed model for this conversation.';
   return <section className="chat-models" hidden={!active} aria-label={hosted?`${policy.name||'Hosted'} models`:'Local models'}>
-    {active&&<ModelPowerControl apiClient={apiClient} workspaceGeneration={workspaceGeneration} demo={demo}/>}
-    <header><div><h2>{title}</h2><p>{blurb}</p></div><InstrumentButton icon={refreshing?LoaderCircle:RefreshCw} className={refreshing?'is-loading':''} label={hosted?'Refresh responder models':'Refresh local models'} disabled={refreshing||!!loading||disabled} onClick={refresh}/></header>
+    {active&&!deployed&&<ModelPowerControl apiClient={apiClient} workspaceGeneration={workspaceGeneration} demo={demo}/>}
+    <header><div><h2>{title}</h2><p>{blurb}</p></div><InstrumentButton icon={refreshing?LoaderCircle:RefreshCw} className={refreshing?'is-loading':''} label={deployed?'Refresh this deployment\'s responder':hosted?'Refresh responder models':'Refresh local models'} disabled={refreshing||!!loading||disabled} onClick={refresh}/></header>
     {error&&<p className="model-error" role="status">{error}</p>}
     {inventory?.notice&&<p className="model-notice">{inventory.notice}</p>}
     <div className="model-list">{rows.map(model=><article key={model.name} className={`model-option ${current===model.name?'is-selected':''}`}>
       <button className="model-select" aria-label={`Use ${model.name}`} aria-pressed={current===model.name} disabled={!model.selectable||disabled||!!loading} onClick={()=>onSelect(model.name)}><span className="model-radio">{current===model.name&&<Check size={10}/>}</span><span><strong>{modelLabel(model.name)}</strong><small>{hosted?(model.description||model.name):[model.parameter_size,model.quantization_level,size(model.size_bytes)].filter(Boolean).join(' · ')||model.name}</small></span><ChevronRight size={12}/></button>
       <div className="model-option-bottom">{hosted?<span>{model.reasoning_levels?.length?`Reasoning: ${model.reasoning_levels.join(', ')}`:(bridge?'Forwarded by your bridge':metered?'Metered with your key':'Runs on your plan')}</span>:<span>{model.loaded===true?'Loaded':model.loaded===false?'On disk':'Load state unavailable'}</span>}{hosted?model.context_tokens?<span className="model-loaded">{model.context_tokens.toLocaleString('en-US')} token budget</span>:null:loading===model.name?<button onClick={cancel} disabled={cancelling}><Square size={9}/>{cancelling?'Cancelling…':'Cancel load'}</button>:model.loaded===true&&model.selectable?<span className="model-loaded"><Cpu size={10}/>Ready</span>:<button disabled={!model.selectable||disabled||!!loading} onClick={()=>load(model.name)}>Load model</button>}</div>{model.notice&&<p>{model.notice}</p>}
     </article>)}</div>
-    {!rows.length&&<div className="model-empty"><Cpu size={24}/><p>{!modelsEnabled&&!hosted?'Local models are in standby. Turn them on above to use this Mac for chat, voice and vector recall, or choose another responder to answer without them.':refreshing?'Reading models…':inventory?.reachable===false?(hosted?`${policy.name||'This responder'} is not reachable. The notice above says why; pick another responder in the roster by hand.`:'The local model service is not running.'):inventory?(hosted?'No models were reported. A model id can still be typed in the roster above.':'No installed models found.'):'Open Models to inspect this Mac.'}</p></div>}
+    {!rows.length&&<div className="model-empty"><Cpu size={24}/><p>{!modelsEnabled&&!hosted?deployed?'This deployment runs no local models. It holds and searches records, and answers only when its deployment provides a responder.':'Local models are in standby. Turn them on above to use this Mac for chat, voice and vector recall, or choose another responder to answer without them.':refreshing?'Reading models…':inventory?.reachable===false?(hosted?`${policy.name||'This responder'} is not reachable. The notice above says why; pick another responder in the roster by hand.`:'The local model service is not running.'):inventory?(hosted?'No models were reported. A model id can still be typed in the roster above.':'No installed models found.'):deployed?'Open Models to read this deployment\'s responder.':'Open Models to inspect this Mac.'}</p></div>}
     {draw?.requests>0&&<div className="model-usage" aria-label="Plan usage">
       <h3>Plan draw · last {usage?.window_days||14} days</h3>
       <dl>
@@ -114,6 +115,6 @@ export default function ModelManager({active,apiClient,selected,onSelect,onInven
       </dl>
       <p>Counts only. A bridge rarely reports what it paid upstream, so this is not a bill.</p>
     </div>}
-    <footer>{plan?'Codex · your ChatGPT plan · no local fallback':bridge?`${policy.name} · your bridge on this Mac · no local fallback`:metered?`${policy.name} · your key · no local fallback`:'Local inference · no cloud fallback'}</footer>
+    <footer>{deployed?'A deployment answers only on the responder it ships with.':plan?'Codex · your ChatGPT plan · no local fallback':bridge?`${policy.name} · your bridge on this Mac · no local fallback`:metered?`${policy.name} · your key · no local fallback`:'Local inference · no cloud fallback'}</footer>
   </section>;
 }
