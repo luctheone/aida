@@ -37,7 +37,8 @@ if [[ $APPLY -eq 0 ]]; then
 fi
 
 gcloud config set project "$PROJECT" >/dev/null
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project "$PROJECT"
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+  secretmanager.googleapis.com --project "$PROJECT"
 
 mkdir -p "$ROOT/.local"
 if [[ ! -s "$ACCESS" ]]; then
@@ -53,10 +54,10 @@ fi
 SECRETS="AIDA_DEMO_PASSPHRASE=aida-demo-passphrase:latest"
 PROMPT_TMP=$(mktemp)
 sed -n 's/^passphrase: //p' "$ACCESS" | tr -d '\n' > "$PROMPT_TMP"
-if gcloud secrets describe aida-demo-passphrase --project "$PROJECT" >/dev/null 2>&1; then
+if gcloud secrets describe aida-demo-passphrase --project "$PROJECT" --quiet >/dev/null 2>&1; then
   gcloud secrets versions add aida-demo-passphrase --data-file="$PROMPT_TMP" --project "$PROJECT"
 else
-  gcloud secrets create aida-demo-passphrase --data-file="$PROMPT_TMP" --project "$PROJECT"
+  gcloud secrets create aida-demo-passphrase --data-file="$PROMPT_TMP" --project "$PROJECT" --quiet
 fi
 rm -f "$PROMPT_TMP"
 
@@ -65,10 +66,10 @@ rm -f "$PROMPT_TMP"
 if [[ -n "${AIDA_VENDOR_KEY:-}" ]]; then
   KEY_TMP=$(mktemp)
   printf '%s' "$AIDA_VENDOR_KEY" > "$KEY_TMP"
-  if gcloud secrets describe aida-vendor-key --project "$PROJECT" >/dev/null 2>&1; then
+  if gcloud secrets describe aida-vendor-key --project "$PROJECT" --quiet >/dev/null 2>&1; then
     gcloud secrets versions add aida-vendor-key --data-file="$KEY_TMP" --project "$PROJECT"
   else
-    gcloud secrets create aida-vendor-key --data-file="$KEY_TMP" --project "$PROJECT"
+    gcloud secrets create aida-vendor-key --data-file="$KEY_TMP" --project "$PROJECT" --quiet
   fi
   rm -f "$KEY_TMP"
   SECRETS="$SECRETS,AIDA_VENDOR_KEY=aida-vendor-key:latest"
@@ -101,6 +102,7 @@ URL=$(gcloud run deploy "$SERVICE" \
   --tag candidate \
   --set-env-vars "AIDA_PUBLIC_HOST=unset,AIDA_BASE_URL=${AIDA_BASE_URL:-},AIDA_MODEL=${AIDA_MODEL:-},AIDA_ENDPOINT_ID=${AIDA_ENDPOINT_ID:-vendor},AIDA_ENDPOINT_LABEL=${AIDA_ENDPOINT_LABEL:-Deployed vendor},AIDA_KEY_ENV=AIDA_VENDOR_KEY" \
   --set-secrets "$SECRETS" \
+  --quiet \
   --format "value(status.url)")
 HOST="${URL#https://}"
 gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" \
