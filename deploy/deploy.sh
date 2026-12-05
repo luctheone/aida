@@ -87,30 +87,42 @@ gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "$
 gcloud builds submit "$ROOT" --tag "$IMAGE:latest" --project "$PROJECT" \
   --timeout 30m --machine-type=e2-highcpu-8
 
-# A service cannot name its own URL before it has one: the first revision starts with no
-# traffic, reports its address, and the real host is set on the revision that serves.
+# A service cannot name its own URL before it has one, so the real host is set on a second
+# revision. Aiding that: an existing service gets the new image with no traffic, reports its
+# address, and traffic moves only once AIDA_PUBLIC_HOST matches it. On a first create there is
+# no previous revision to serve, and Cloud Run refuses --no-traffic there — the interim
+# revision answers 403 to every visitor until the host matches, which is the safe way to fail.
 # A request carrying any other Host is refused by the app, never redirected to it.
-URL=$(gcloud run deploy "$SERVICE" \
-  --image "$IMAGE:latest" \
-  --region "$REGION" \
-  --project "$PROJECT" \
-  --platform managed \
-  --allow-unauthenticated \
-  --min-instances 0 --max-instances 1 \
-  --cpu 1 --memory 512Mi \
-  --timeout 300 \
-  --concurrency 16 \
-  --port 8080 \
-  --no-traffic \
-  --tag candidate \
-  --set-env-vars "AIDA_PUBLIC_HOST=unset,AIDA_BASE_URL=${AIDA_BASE_URL:-},AIDA_MODEL=${AIDA_MODEL:-},AIDA_ENDPOINT_ID=${AIDA_ENDPOINT_ID:-vendor},AIDA_ENDPOINT_LABEL=${AIDA_ENDPOINT_LABEL:-Deployed vendor},AIDA_KEY_ENV=AIDA_VENDOR_KEY" \
-  --set-secrets "$SECRETS" \
-  --quiet \
-  --format "value(status.url)")
+EXISTS=0
+if gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" --quiet >/dev/null 2>&1; then
+  EXISTS=1
+fi
+DEPLOY_ARGS=(
+  --image "$IMAGE:latest"
+  --region "$REGION"
+  --project "$PROJECT"
+  --platform managed
+  --allow-unauthenticated
+  --min-instances 0 --max-instances 1
+  --cpu 1 --memory 512Mi
+  --timeout 300
+  --concurrency 16
+  --port 8080
+  --set-env-vars "AIDA_PUBLIC_HOST=unset,AIDA_BASE_URL=${AIDA_BASE_URL:-},AIDA_MODEL=${AIDA_MODEL:-},AIDA_ENDPOINT_ID=${AIDA_ENDPOINT_ID:-vendor},AIDA_ENDPOINT_LABEL=${AIDA_ENDPOINT_LABEL:-Deployed vendor},AIDA_KEY_ENV=AIDA_VENDOR_KEY"
+  --set-secrets "$SECRETS"
+  --quiet
+  --format "value(status.url)"
+)
+if [[ $EXISTS -eq 1 ]]; then
+  DEPLOY_ARGS+=(--no-traffic --tag candidate)
+fi
+URL=$(gcloud run deploy "$SERVICE" "${DEPLOY_ARGS[@]}")
 HOST="${URL#https://}"
 gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" \
   --update-env-vars "AIDA_PUBLIC_HOST=$HOST" --quiet >/dev/null
-gcloud run services update-traffic "$SERVICE" --region "$REGION" --project "$PROJECT" --to-latest --quiet >/dev/null
+if [[ $EXISTS -eq 1 ]]; then
+  gcloud run services update-traffic "$SERVICE" --region "$REGION" --project "$PROJECT" --to-latest --quiet >/dev/null
+fi
 
 print -r -- "serving: $URL"
 print -r -- "live checks — the first should be 200, the rest must be refused:"
