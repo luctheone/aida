@@ -22,11 +22,14 @@ export function responderName(id){
  * `/api/settings/models` has not answered yet, so nothing here may claim Local.
  * A metered endpoint shows its own vendor name, never a generic "hosted".
  */
-export function responderChip({preferred=null,selected=null,inventory=null,responder=null}={}){
+export function responderChip({preferred=null,selected=null,inventory=null,responder=null,deployed=false}={}){
   const row=(responder?.responders||[]).find(item=>item.id===preferred);
   // Anything that is not Ollama on this Mac answers elsewhere — a ChatGPT row, a Google row, a key or a
   // bridge. Naming only Codex here left a second plan responder stuck reading "Checking".
   const hosted=Boolean(preferred)&&preferred!=='local';
+  // A deployment's roster is whatever its environment wired up. When nothing was wired, the
+  // badge says so instead of repeating a saved desktop preference for weights this cannot run.
+  if(deployed&&!preferred)return {badge:'No responder',name:'Nothing answers here'};
   const known=hosted||preferred==='local';
   const badge=row?row.name:(responderName(preferred)||'Checking');
   return {

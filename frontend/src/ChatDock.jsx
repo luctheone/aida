@@ -31,7 +31,7 @@ export default function ChatDock({controlsHost,panelOpen=true,onOpenPanel,onTogg
   // a saved responder or reduce the sheet to "Nothing is answering".
   const hostedResponder=responderKind!=='local';
   const hostedProtected=modelPower.state?.responder?.include_protected===true;
-  const chip=responderChip({preferred:responderPreferred,selected:selectedModel,inventory:modelInventory});
+  const chip=responderChip({preferred:responderPreferred,selected:selectedModel,inventory:modelInventory,deployed});
   const lastResponder=useRef(responderPreferred);
   useEffect(()=>{
     // A saved model belongs to one responder only; never carry it to the other.

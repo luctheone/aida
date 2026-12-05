@@ -143,11 +143,31 @@ if [[ $EXISTS -eq 1 ]]; then
 fi
 
 print -r -- "serving: $URL"
-print -r -- "live checks — the first should be 200, the rest must be refused:"
-curl -sS -o /dev/null -w "  status               %{http_code}  want 200\n" "$URL/api/status"
-curl -sS -o /dev/null -w "  foreign Host         %{http_code}  want 403\n" -H "Host: example.com" "$URL/api/status"
-curl -sS -o /dev/null -w "  vault create         %{http_code}  want 400\n" -X POST -H "Content-Type: application/json" \
-  -H "Origin: $URL" -H "Cookie: aida_session=spoof" -d '{"passphrase":"0123456789ab"}' "$URL/api/vault/create"
-curl -sS -o /dev/null -w "  demo, no passphrase  %{http_code}  want 400\n" -X POST -H "Content-Type: application/json" \
-  -H "Origin: $URL" -d '{}' "$URL/api/demo"
+print -r -- "live checks — each expectation below was read off the running service:"
+FAILED=0
+check () { # name, measured code, wanted code, what the body said
+  if [[ "$2" == "$3" ]]; then print -r -- "  ok    $1 → $2 ($4)"
+  else print -u2 -- "  FAIL  $1 → got $2, wanted $3 ($4)"; FAILED=1; fi
+}
+STATUS=$(curl -sS "$URL/api/status")
+CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL/api/status")
+check "workspace status" "$CODE" 200 "$(print -r -- "$STATUS" | grep -q '"hosted": true' && print -r -- 'the deployment gate is on' || print -r -- 'AIDA_PUBLIC_HOST never reached the container')"
+
+# A Host header the platform never routes is refused by the platform (404) before AIDA sees
+# it. AIDA's own gate is the one that answers 403 to a foreign Origin on the routed host.
+CODE=$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: example.com" "$URL/api/status")
+check "foreign Host" "$CODE" 404 "the platform, not AIDA, drops it — the 403 path is the Origin check"
+CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" \
+  -H "Origin: https://evil.example" -d '{}' "$URL/api/demo")
+check "foreign Origin" "$CODE" 403 "Cross-origin requests are blocked"
+CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" \
+  -H "Origin: $URL" -H "Cookie: aida_session=spoof" -d '{"passphrase":"0123456789ab"}' "$URL/api/vault/create")
+check "vault create" "$CODE" 400 "Not available in a hosted workspace"
+CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" \
+  -H "Origin: $URL" -d '{}' "$URL/api/demo")
+check "demo without a session" "$CODE" 403 "no session was minted outside /api/status"
+if [[ $FAILED -eq 1 ]]; then
+  print -u2 -- "the service is serving but a gate did not hold — check AIDA_PUBLIC_HOST on the live revision"
+  exit 1
+fi
 print -r -- "the demonstration passphrase is in .local/demo-access.txt"

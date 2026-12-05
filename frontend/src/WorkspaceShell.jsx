@@ -116,7 +116,7 @@ export default function WorkspaceShell({
       </nav>
       <div className="aida-shell__rail-bottom">
         {onSettings&&<button type="button" onClick={onSettings} aria-label="Settings" title="Settings"><Settings2 size={19}/></button>}
-        <span className="aida-shell__local" title="Local workspace"><i/>Local</span>
+        <span className="aida-shell__local" title={status?.hosted?'Hosted workspace':'Local workspace'}><i/>{status?.hosted?'Hosted':'Local'}</span>
       </div>
     </aside>
     <header className="aida-shell__bar">

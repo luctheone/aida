@@ -345,7 +345,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
   // The chosen responder is saved preference, not a second pick kept in this surface.
   const responderPreferred=demo?'local':(responder||modelPower.state?.responder?.preferred||'local');
   const hosted=responderPreferred!=='local';
-  const chip=responderChip({preferred:responderPreferred,selected:model,inventory,responder:{responders:accounts.rows}});
+  const chip=responderChip({preferred:responderPreferred,selected:model,inventory,responder:{responders:accounts.rows},deployed});
   // A Codex turn is billed to the row's own AIDA home, so the picker asks for a sign-in from what the
   // roster actually saw there (`accounts` lists the homes with a credential), never from this Mac's
   // plan login. Before the roster answers, nothing is claimed.

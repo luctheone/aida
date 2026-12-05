@@ -29,3 +29,11 @@ test('a second plan responder earns its own badge instead of an endless Checking
   assert.deepEqual(responderChip({preferred:'gemini',responder:{responders:[{id:'gemini',name:'Gemini'}]}}),
     {badge:'Gemini',name:'Gemini default'});
 });
+test('a deployment with nothing wired says so instead of repeating a desktop preference',()=>{
+  // The saved preference can still read "local" from the desktop's own models.json, and a
+  // container runs no weights: a chip claiming Local would describe a responder that cannot answer.
+  assert.deepEqual(responderChip({preferred:'',deployed:true}),{badge:'No responder',name:'Nothing answers here'});
+  assert.deepEqual(responderChip({preferred:null}),{badge:'Checking',name:'Model'});
+  // A deployment that ships an endpoint keeps the vendor name rather than the fallback line.
+  assert.deepEqual(responderChip({preferred:'endpoint:vendor',deployed:true}),{badge:'Vendor',name:'Vendor default'});
+});

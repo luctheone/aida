@@ -655,6 +655,11 @@ class AidaServer(ThreadingHTTPServer):
             "notice": "" if local_ready else "Ollama is not available on this machine",
             "probed": True,
         })
+        if HOST_MODE:
+            # A container spawns no vendor CLI and runs no Ollama. Listing those rows let a
+            # deployment describe a responder it cannot reach; only the rows its environment
+            # wired up belong on this list.
+            return [row for row in rows if row["id"] in self.endpoint_providers]
         return rows
 
     def responder_info(self, provider: str) -> dict[str, Any]:
@@ -720,6 +725,11 @@ class AidaServer(ThreadingHTTPServer):
         """What Settings chose, what is actually wired up, and the privacy gate."""
         preferred = self.models_preference.provider
         available = self.inference.provider_kinds()
+        if HOST_MODE:
+            available = [kind for kind in available if kind in self.endpoint_providers]
+            # A saved desktop preference for "local" is not a choice this container can honour, so
+            # the roster reports what will actually answer here instead of the preference's origin.
+            preferred = preferred if preferred in available else (available[0] if available else "")
         return {"preferred": preferred, "active": self.inference.provider_kind, "available": available,
                 "model": self.models_preference.model, "local_only": preferred == "local",
                 "local_models_required": preferred == "local",
@@ -727,7 +737,9 @@ class AidaServer(ThreadingHTTPServer):
                 "policy": self.responder_info(preferred),
                 "responders": self.responders(),
                 "notice": "" if preferred in available else (self.provider_error or
-                                                             f"The {preferred} responder is not available on this machine")}
+                                                             (f"The {preferred} responder is not available on this machine"
+                                                              if preferred else
+                                                              "This deployment ships no responder, so it holds and searches records without answering in prose."))}
 
     def require_responder(self) -> str:
         """Activate exactly the saved responder; never substitute the other one."""
