@@ -138,7 +138,7 @@ you chose to keep.
 enables the three APIs, writes a demonstration passphrase into `.local/demo-access.txt`
 (0600, git-ignored), stores it in Secret Manager, builds the image with Cloud Build,
 deploys one instance, then sets the service's own host name on the revision that serves
-and prints four live checks against the URL.
+and runs `deploy/live-check.py` against the URL it is now serving.
 
 ```bash
 deploy/deploy.sh                      # the plan, nothing written
@@ -150,6 +150,32 @@ AIDA_VENDOR_KEY=... deploy/deploy.sh --apply   # also answer turns
 else — not into git, not into the image, not into a log. Without a responder the
 deployment still serves the board, the memory and the search; it just cannot answer a
 question in prose.
+
+## Tests
+
+Every count below was read off a run, on 5 December 2026, against this tree:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -t tests -p 'test_*.py'  # 742 tests, 1 skipped
+node --test 'frontend/src/**/*.test.mjs'                                # 538 tests
+python3 deploy/live-check.py                                            # 33 live assertions
+```
+
+`tests/test_host_mode.py` is the hosted contract: a configured `Host` is served, a forged
+`Host`, a foreign `Origin` and `Sec-Fetch-Site: cross-site` are refused, the vault and
+settings and permission writes answer 400, and the responder roster comes back empty rather
+than naming a plan account or this Mac's model server. Reading that roster is asserted to
+create no credential directory.
+
+`frontend/src/deployedWiring.test.mjs` scans every component that declares a `deployed` prop
+and fails on a call site that omits it — that omission is what made a hosted build recite
+desktop copy about a machine it cannot see.
+
+`deploy/live-check.py` needs no editing to point at your service: it takes `AIDA_URL` or asks
+`gcloud`, reads the passphrase from `.local/demo-access.txt`, deletes the board node it writes,
+and exits nonzero if any gate slipped. Its private-string scan reports a **skip**, not a pass,
+until you list the names to look for in `.local/privacy-terms.txt`; the same run proves the
+matcher is not vacuous by finding the fixture's invented organisation.
 
 ## Licence
 
