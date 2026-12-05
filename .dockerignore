@@ -1,0 +1,26 @@
+# The build stage needs the frontend sources and the Figma plugin files the interface
+# inlines, but must never inherit a local node_modules or a dist compiled on someone
+# else's machine. The runtime stage then takes only the backend, personality, the built
+# interface and the seeding script — desktop wrappers and QA rigs stay out of the image.
+frontend/node_modules
+frontend/dist
+frontend/qa
+backend/__pycache__
+**/__pycache__
+*.pyc
+.local
+.venv
+.git
+.gitignore
+.dockerignore
+desktop
+seed
+README.md
+LICENSE
+requirements-semantic.txt
+mcp.example.json
+start.py
+.DS_Store
+*.sqlite3
+*.log
+.scene-render-test-*/

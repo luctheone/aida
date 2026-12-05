@@ -1,0 +1,118 @@
+#!/bin/zsh
+# Build and publish hosted AIDA. Dry run unless --apply, so the plan is reviewable.
+#
+# Nothing secret passes through this file: the vendor key is read from the environment at
+# deploy time and handed to Cloud Run as a secret, and the demonstration passphrase is
+# generated here and written to a 0600 file inside .local, which git and docker ignore.
+set -eu
+
+PROJECT=${PROJECT:-gdp-event-uk37tu}
+REGION=${REGION:-asia-southeast1}
+SERVICE=${SERVICE:-aida}
+REPO=${REPO:-aida}
+IMAGE="$REGION-docker.pkg.dev/$PROJECT/$REPO/$SERVICE"
+ROOT="$(cd "$(dirname "$0")" && pwd)/.."
+ACCESS="$ROOT/.local/demo-access.txt"
+APPLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --apply) APPLY=1 ;;
+    *) print -u2 -- "usage: $0 [--apply]"; exit 2 ;;
+  esac
+done
+
+if [[ $APPLY -eq 0 ]]; then
+  print -r -- "dry run — nothing will be created or uploaded"
+  print -r -- "  project   $PROJECT"
+  print -r -- "  region    $REGION"
+  print -r -- "  registry  $REGION-docker.pkg.dev/$PROJECT/$REPO"
+  print -r -- "  image     $IMAGE:latest (built by Cloud Build from $ROOT)"
+  print -r -- "  service   $SERVICE, --max-instances=1, 1 CPU, 512Mi, allow-unauthenticated"
+  print -r -- "  env       AIDA_PUBLIC_HOST from the service URL, set on the revision that serves"
+  print -r -- "  secrets   aida-demo-passphrase (generated here) and aida-vendor-key (only if exported)"
+  print -r -- "  keys stay in Secret Manager; they are never written to this repository or to a log"
+  print -r -- "  checks    live 200 on /api/status, 403 on a foreign Host, refused vault create"
+  print -r -- "run with --apply to build and deploy"
+  exit 0
+fi
+
+gcloud config set project "$PROJECT" >/dev/null
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project "$PROJECT"
+
+mkdir -p "$ROOT/.local"
+if [[ ! -s "$ACCESS" ]]; then
+  umask 077
+  /usr/bin/python3 -c "import secrets,pathlib;pathlib.Path('$ACCESS').write_text('passphrase: '+secrets.token_urlsafe(12)+'\n')"
+  chmod 600 "$ACCESS"
+  print -r -- "wrote a new demonstration passphrase to .local/demo-access.txt"
+else
+  print -r -- "reusing the passphrase already in .local/demo-access.txt"
+fi
+# Secret Manager before anything references a secret: a revision cannot start against a
+# secret version that does not exist yet.
+SECRETS="AIDA_DEMO_PASSPHRASE=aida-demo-passphrase:latest"
+PROMPT_TMP=$(mktemp)
+sed -n 's/^passphrase: //p' "$ACCESS" | tr -d '\n' > "$PROMPT_TMP"
+if gcloud secrets describe aida-demo-passphrase --project "$PROJECT" >/dev/null 2>&1; then
+  gcloud secrets versions add aida-demo-passphrase --data-file="$PROMPT_TMP" --project "$PROJECT"
+else
+  gcloud secrets create aida-demo-passphrase --data-file="$PROMPT_TMP" --project "$PROJECT"
+fi
+rm -f "$PROMPT_TMP"
+
+# The vendor key only ever travels shell -> Secret Manager. Without it the deployment
+# still serves the board and memory; it just answers without a responder.
+if [[ -n "${AIDA_VENDOR_KEY:-}" ]]; then
+  KEY_TMP=$(mktemp)
+  printf '%s' "$AIDA_VENDOR_KEY" > "$KEY_TMP"
+  if gcloud secrets describe aida-vendor-key --project "$PROJECT" >/dev/null 2>&1; then
+    gcloud secrets versions add aida-vendor-key --data-file="$KEY_TMP" --project "$PROJECT"
+  else
+    gcloud secrets create aida-vendor-key --data-file="$KEY_TMP" --project "$PROJECT"
+  fi
+  rm -f "$KEY_TMP"
+  SECRETS="$SECRETS,AIDA_VENDOR_KEY=aida-vendor-key:latest"
+  print -r -- "vendor key stored as aida-vendor-key; it is not in this repo or the image"
+else
+  print -r -- "no AIDA_VENDOR_KEY exported: deploying without a hosted responder"
+fi
+
+gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "$PROJECT" >/dev/null 2>&1 \
+  || gcloud artifacts repositories create "$REPO" --repository-format=docker --location="$REGION" --project "$PROJECT"
+
+gcloud builds submit "$ROOT" --tag "$IMAGE:latest" --project "$PROJECT" --region "$REGION" \
+  --timeout 30m --machine-type=e2-highcpu-8
+
+# A service cannot name its own URL before it has one: the first revision starts with no
+# traffic, reports its address, and the real host is set on the revision that serves.
+# A request carrying any other Host is refused by the app, never redirected to it.
+URL=$(gcloud run deploy "$SERVICE" \
+  --image "$IMAGE:latest" \
+  --region "$REGION" \
+  --project "$PROJECT" \
+  --platform managed \
+  --allow-unauthenticated \
+  --min-instances 0 --max-instances 1 \
+  --cpu 1 --memory 512Mi \
+  --timeout 300 \
+  --concurrency 16 \
+  --port 8080 \
+  --no-traffic \
+  --tag candidate \
+  --set-env-vars "AIDA_PUBLIC_HOST=unset,AIDA_BASE_URL=${AIDA_BASE_URL:-},AIDA_MODEL=${AIDA_MODEL:-},AIDA_ENDPOINT_ID=${AIDA_ENDPOINT_ID:-vendor},AIDA_ENDPOINT_LABEL=${AIDA_ENDPOINT_LABEL:-Deployed vendor},AIDA_KEY_ENV=AIDA_VENDOR_KEY" \
+  --set-secrets "$SECRETS" \
+  --format "value(status.url)")
+HOST="${URL#https://}"
+gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" \
+  --update-env-vars "AIDA_PUBLIC_HOST=$HOST" --quiet >/dev/null
+gcloud run services update-traffic "$SERVICE" --region "$REGION" --project "$PROJECT" --to-latest --quiet >/dev/null
+
+print -r -- "serving: $URL"
+print -r -- "live checks — the first should be 200, the rest must be refused:"
+curl -sS -o /dev/null -w "  status               %{http_code}  want 200\n" "$URL/api/status"
+curl -sS -o /dev/null -w "  foreign Host         %{http_code}  want 403\n" -H "Host: example.com" "$URL/api/status"
+curl -sS -o /dev/null -w "  vault create         %{http_code}  want 400\n" -X POST -H "Content-Type: application/json" \
+  -H "Origin: $URL" -H "Cookie: aida_session=spoof" -d '{"passphrase":"0123456789ab"}' "$URL/api/vault/create"
+curl -sS -o /dev/null -w "  demo, no passphrase  %{http_code}  want 400\n" -X POST -H "Content-Type: application/json" \
+  -H "Origin: $URL" -d '{}' "$URL/api/demo"
+print -r -- "the demonstration passphrase is in .local/demo-access.txt"

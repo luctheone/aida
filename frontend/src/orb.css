@@ -1,0 +1,305 @@
+/* AIDA / state instrument. Neutral working surfaces leave the amber to the machine. */
+.aida-orb {
+  --orb-gold: #e5b96e;
+  --orb-bright: #f4d6a2;
+  --orb-ink: #efeeeb;
+  --orb-copy: #b8b8bc;
+  --orb-muted: #838388;
+  --orb-rule: #ffffff13;
+  --orb-panel: #1b1b1ef5;
+  --orb-inset: 26px;
+  position: relative;
+  isolation: isolate;
+  container: aida-orb / size;
+  width: 100%;
+  height: 100%;
+  min-height: 390px;
+  overflow: hidden;
+  background: #111112;
+  color: var(--orb-ink);
+  font-family: var(--font-sans, 'Instrument Sans', Inter, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+.aida-orb *, .aida-orb *::before, .aida-orb *::after { box-sizing: border-box; }
+.aida-orb button, .aida-orb input { font-family: inherit; }
+.aida-orb button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.aida-orb button:focus-visible, .aida-orb input:focus-visible { outline: 2px solid var(--orb-gold); outline-offset: 3px; }
+.aida-orb svg { flex-shrink: 0; }
+.aida-orb-atmosphere { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 51% 51%, #4b2b101c, transparent 58%); z-index: -1; }
+.aida-orb-webgl { position: absolute; inset: 0; touch-action: none; }
+.aida-orb-webgl canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+/* Presence and quiet peripheral metadata. */
+.aida-orb-view-title { position: absolute; z-index: 2; left: var(--orb-inset); top: 26px; max-width: 48%; pointer-events: none; }
+.aida-orb-kicker, .aida-orb-section-label { display: flex; align-items: center; gap: 8px; font: 500 8px/1.6 var(--mono, 'SFMono-Regular', monospace); letter-spacing: 1.25px; text-transform: uppercase; color: #98989e; }
+.aida-orb-kicker > i { width: 3px; height: 3px; border-radius: 50%; background: var(--orb-gold); box-shadow: 0 0 7px #e5b96e30; }
+.aida-orb-view-title h2 { margin: 14px 0 11px; color: #e8e8e5; font-size: 29px; font-weight: 400; line-height: 1.1; letter-spacing: -1.1px; }
+.aida-orb-view-title h2 em { color: #d1c7b7; font: italic 38px/1 var(--font-editorial, 'Instrument Serif', Georgia, serif); letter-spacing: -.8px; }
+.aida-orb-view-title .aida-orb-presence { display: flex; align-items: flex-start; gap: 7px; max-width: 280px; margin: 0; font-size: 10px; line-height: 1.6; color: #a0a0a6; }
+.aida-orb-presence > i { width: 4px; height: 4px; margin-top: 6px; flex-shrink: 0; border-radius: 50%; background: #aaa9a5; }
+.aida-orb-presence.active { color: #dabb8d; }
+.aida-orb-presence.active > i { background: var(--orb-gold); box-shadow: 0 0 8px #e7b55f38; }
+.aida-orb-presence-copy { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aida-orb-right-meta { position: absolute; right: var(--orb-inset); top: 27px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 19px; }
+.aida-orb-right-meta button { display: flex; align-items: center; gap: 9px; padding: 0; text-align: left; color: #b5b5bb; font-size: 10px; transition: color .18s; }
+.aida-orb-right-meta button:hover { color: var(--orb-bright); }
+.aida-orb-right-meta button > svg:last-child { margin-left: 5px; color: #717177; }
+.aida-orb-index-button > span:nth-child(2) { min-width: 94px; }
+.aida-orb-index-button small { display: block; margin-top: 4px; color: #797980; font-size: 9px; font-variant-numeric: tabular-nums; }
+.aida-orb-index-mini { position: relative; width: 25px; height: 25px; flex-shrink: 0; border-radius: 50%; background: conic-gradient(#c9ad7b var(--progress), #48484d 0); }
+.aida-orb-index-mini::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: #111112; border: 4px solid #111112; box-shadow: inset 0 0 0 1px #a98c5922; }
+.aida-orb-right-meta .aida-orb-state-focus { align-items: flex-end; flex-direction: column; gap: 5px; max-width: 195px; text-align: right; }
+.aida-orb-state-focus > span { font: 8px/1.6 var(--mono, monospace); letter-spacing: 1px; color: #7e7e85; }
+.aida-orb-state-focus > strong { color: #cccac5; font-size: 12px; font-weight: 450; line-height: 1.5; text-wrap: pretty; }
+.aida-orb-state-focus > small { color: #7e7e85; font-size: 9px; }
+
+/* Context labels remain part of the lens, never a second reading surface. */
+.aida-orb-callouts { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .2s; }
+.aida-orb.has-hover .aida-orb-callouts { opacity: .3; }
+.aida-orb.has-inspection .aida-orb-callouts, .aida-orb.has-directory .aida-orb-callouts { opacity: 0; visibility: hidden; }
+.aida-orb-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.aida-orb-leaders polyline { fill: none; stroke: #bba479; stroke-width: .7; stroke-opacity: .32; vector-effect: non-scaling-stroke; }
+.aida-orb-leaders circle { fill: #d9b16c; fill-opacity: .7; stroke: #171717; stroke-width: 1.5; }
+.aida-orb-leaders .selected polyline { stroke: #f7ca7c; stroke-opacity: .7; stroke-width: 1; }
+.aida-orb-leaders .selected circle { fill: #ffe1a5; fill-opacity: 1; }
+.aida-orb-callout { position: absolute; width: 158px; min-height: 44px; padding: 0 15px 6px 0; border: 0; text-align: left; background: none; color: #c8c5be; pointer-events: auto; transition: color .15s; }
+.aida-orb-callout > span { display: block; margin-bottom: 4px; color: #818187; font: 8px/1.5 var(--mono, monospace); letter-spacing: 1px; text-transform: uppercase; }
+.aida-orb-callout > strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; font-weight: 450; line-height: 1.45; letter-spacing: -.05px; text-wrap: pretty; }
+.aida-orb-callout > svg { position: absolute; right: 0; top: 19px; opacity: .4; }
+.aida-orb-callout:hover, .aida-orb-callout.selected { color: var(--orb-bright); }
+.aida-orb-callout:hover > svg { opacity: 1; }
+.aida-orb-callout.selected { width: 184px; }
+.aida-orb-callout.selected > strong { -webkit-line-clamp: 3; font-size: 13px; }
+.aida-orb-callout.selected > span { color: #bd965f; }
+.aida-orb-callout.cluster > strong { font-size: 13px; }
+
+/* The preview is an annotation; the open sheet is the reading destination. */
+.aida-orb-hover { position: absolute; z-index: 6; right: var(--orb-inset); bottom: 169px; width: 272px; padding: 17px 18px 15px; border: 1px solid #ffffff18; border-radius: 10px; background: #202023ee; box-shadow: 0 12px 34px #0005, inset 0 1px #ffffff06; backdrop-filter: blur(20px); pointer-events: none; animation: orb-panel-arrive .22s cubic-bezier(.2,.7,.25,1) both; }
+.aida-orb-hover > .aida-orb-kicker { color: #aaa49b; font-size: 8px; letter-spacing: 1.15px; }
+.aida-orb-hover > strong { display: block; margin: 10px 0 8px; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -.2px; color: #e9e6e0; }
+.aida-orb-hover > p { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 0; color: #a7a7ad; font-size: 11px; line-height: 1.75; }
+.aida-orb-hover-evidence { display: flex; align-items: center; gap: 7px; margin-top: 11px; color: #818189; font-size: 9px; }
+.aida-orb-hover-evidence > i { width: 2px; height: 2px; border-radius: 50%; background: #73737a; }
+.aida-orb-hover-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--orb-rule); font-size: 10px; color: #d3bb94; }
+
+/* One mechanism rail and one control bar. No floating badge collection. */
+.aida-orb-bottom { position: absolute; z-index: 5; left: var(--orb-inset); right: var(--orb-inset); bottom: 25px; pointer-events: none; }
+.aida-orb-mechanism-rail { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); max-width: 760px; margin-bottom: 15px; border: 1px solid #ffffff15; border-radius: 8px; background: #19191bdc; box-shadow: inset 0 1px #ffffff04; backdrop-filter: blur(14px); pointer-events: auto; }
+.aida-orb-mechanism-rail > button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 34px; padding: 8px 8px; border: 0; border-radius: 0; background: none; color: #a5a5ac; font: 8px/1.2 var(--mono, monospace); letter-spacing: .35px; transition: color .18s, background .18s; white-space: nowrap; }
+.aida-orb-mechanism-rail > button:first-child { border-radius: 7px 0 0 7px; }
+.aida-orb-mechanism-rail > button:last-child { border-radius: 0 7px 7px 0; }
+.aida-orb-mechanism-rail > button + button::before { content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1px; background: #ffffff12; }
+.aida-orb-mechanism-rail > button > i { display: none; }
+.aida-orb-mechanism-rail strong { color: #cac4b8; font-size: 8px; font-weight: 400; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
+.aida-orb-mechanism-rail > button:hover { color: #efdfc4; background: #ffffff05; }
+.aida-orb-mechanism-rail > button[aria-pressed=true] { color: #f1d9af; background: #e1b15e0e; box-shadow: inset 0 -1px #dfb46c; }
+.aida-orb-mechanism-rail > button.report-active { color: #e2c496; }
+.aida-orb-mechanism-rail > button.report-active::after { content: ''; position: absolute; top: 5px; right: 6px; width: 3px; height: 3px; border-radius: 50%; background: #e7b55f; box-shadow: 0 0 5px #e7b55f44; }
+.aida-orb-last-event { display: flex; align-items: center; gap: 8px; max-width: 410px; margin: 0 0 14px; padding: 0; text-align: left; color: #929298; font-size: 10px; pointer-events: auto; }
+.aida-orb-last-event > svg { color: #9a8c73; }
+.aida-orb-last-event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aida-orb-last-event > time { margin-left: 4px; color: #707078; font-size: 9px; white-space: nowrap; }
+.aida-orb-last-event:hover { color: #cdb78e; }
+.aida-orb-bottom-line { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 41px; padding-top: 11px; border-top: 1px solid #ffffff12; }
+.aida-orb-interaction-hint { display: flex; align-items: center; color: #73737b; font-size: 9px; line-height: 1.4; white-space: nowrap; pointer-events: auto; }
+.aida-orb-interaction-hint > b { margin: 0 9px; color: #56565e; font-weight: 400; }
+.aida-orb-interaction-hint > button { display: flex; align-items: center; gap: 7px; padding: 0; font-size: 10px; color: #a8a29a; }
+.aida-orb-interaction-hint > button.active { color: #e7c696; }
+.aida-orb-interaction-hint > button > small { margin-left: 2px; padding-left: 8px; border-left: 1px solid #ffffff18; font-size: 9px; color: #baaa92; }
+.aida-orb-controls { display: flex; align-items: center; gap: 2px; pointer-events: auto; }
+.aida-orb-controls > button { display: grid; place-items: center; width: 29px; height: 29px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: #9d9da5; transition: color .15s, background .15s; }
+.aida-orb-controls > button:hover { background: #ffffff07; color: #eed3a3; }
+.aida-orb-controls > button.active { background: #dfb15f0c; color: #e4c393; }
+.aida-orb-controls > span { width: 1px; height: 11px; margin: 0 6px; background: #ffffff18; }
+.aida-orb-sectors { display: flex; align-items: center; gap: 0; overflow: auto; white-space: nowrap; margin: 0 0 13px; border-bottom: 1px solid #ffffff13; padding-bottom: 0; scrollbar-width: none; pointer-events: auto; }
+.aida-orb-sectors::-webkit-scrollbar { display: none; }
+.aida-orb-sectors > button { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 7px; padding: 9px 11px 10px; border: 0; border-radius: 0; background: #11111288; color: #94949c; font-size: 10px; transition: color .18s, box-shadow .18s; }
+.aida-orb-sectors > button:hover { color: #d7d2c9; }
+.aida-orb-sectors > button.active { color: #edce99; box-shadow: inset 0 -1px #c9a565; }
+.aida-orb-sectors > button > i { width: 3px; height: 3px; border-radius: 50%; background: var(--sector-tint,#d4a156); opacity: .75; }
+.aida-orb-sectors > button > span { margin-left: 1px; color: #717179; font: 9px var(--mono,monospace); }
+.aida-orb-sectors > button.active > span { color: #b9a584; }
+
+/* Inspection sheets: a stable header, one scrolling body, and visible actions. */
+.aida-orb-sheet { position: absolute; z-index: 12; display: flex; flex-direction: column; min-height: 0; width: 304px; max-width: calc(100% - var(--orb-inset)*2); max-height: min(446px,calc(100% - 318px)); overflow: hidden; border: 1px solid #ffffff1c; border-radius: 12px; background: var(--orb-panel); box-shadow: 0 24px 60px #0006, 0 3px 10px #0003, inset 0 1px #ffffff06; backdrop-filter: blur(24px); animation: orb-panel-arrive .24s cubic-bezier(.2,.7,.25,1) both; }
+.aida-orb-meaning-dock { left: var(--orb-inset); bottom: 164px; }
+.aida-orb-instrument-panel { right: var(--orb-inset); top: 153px; }
+.aida-orb-sheet-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 14px; min-height: 47px; padding: 11px 13px 10px 20px; border-bottom: 1px solid var(--orb-rule); }
+.aida-orb-sheet-header .aida-orb-kicker { color: #a5a1a0; font-size: 8px; letter-spacing: 1.1px; }
+.aida-orb-sheet-close { display: grid; place-items: center; flex-shrink: 0; width: 27px; height: 27px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: #96969e; transition: color .15s, background .15s; }
+.aida-orb-sheet-close:hover { color: #eeeae2; background: #ffffff09; }
+.aida-orb-sheet-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px 20px 32px; mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 12px), transparent); scrollbar-width: thin; scrollbar-color: #52525b transparent; }
+.aida-orb-sheet-body h3, .aida-orb-directory-title h3 { margin: 0 0 11px; color: #ece8e1; font: 400 29px/1.12 var(--font-editorial,'Instrument Serif',Georgia,serif); letter-spacing: -.3px; overflow-wrap: anywhere; text-wrap: pretty; }
+.aida-orb-sheet-body > p { margin: 12px 0 0; color: var(--orb-copy); font-size: 12px; line-height: 1.75; }
+.aida-orb-sheet-body > p.aida-orb-module-summary { margin-top: 0; }
+.aida-orb-sheet-body > p.aida-orb-caption { color: #898991; font-size: 10px; line-height: 1.7; }
+.aida-orb-meaning-provenance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #9999a1; font-size: 10px; line-height: 1.6; }
+.aida-orb-meaning-provenance > i { width: 2px; height: 2px; border-radius: 50%; background: #72727a; }
+.aida-orb-sheet-body > p.aida-orb-memory-excerpt { margin: 19px 0 21px; color: #c9c9cd; font-size: 12px; line-height: 1.8; }
+.aida-orb-meaning-facts, .aida-orb-state-facts { margin: 19px 0 0; padding: 0; }
+.aida-orb-meaning-facts > div, .aida-orb-state-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--orb-rule); font-size: 10px; line-height: 1.4; }
+.aida-orb-meaning-facts dt, .aida-orb-state-facts dt { color: #83838d; }
+.aida-orb-meaning-facts dd, .aida-orb-state-facts dd { margin: 0; color: #c4c2bd; text-align: right; font-variant-numeric: tabular-nums; }
+.aida-orb-state-facts button { display: inline-flex; align-items: center; gap: 6px; padding: 0; color: #ccb58f; font-size: 10px; }
+.aida-orb-state-facts + .aida-orb-section-label { margin-top: 24px; }
+.aida-orb-sheet-footer { display: flex; flex-direction: column; flex-shrink: 0; gap: 13px; padding: 14px 20px 16px; border-top: 1px solid #ffffff13; background: #1a1a1ddb; }
+.aida-orb-instrument-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: #e2cba6; font-size: 11px; font-weight: 500; line-height: 1.5; text-align: left; }
+.aida-orb-instrument-action:hover { color: #ffe1ad; }
+.aida-orb-instrument-action > svg { color: #b8a382; }
+.aida-orb-meaning-return { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: #9999a1; font-size: 10px; line-height: 1.5; text-align: left; }
+.aida-orb-meaning-return:hover { color: #c9c7c1; }
+.aida-orb-items-section { margin-top: 22px; }
+.aida-orb-meaning-items { margin-top: 9px; }
+.aida-orb-meaning-items > button, .aida-orb-meaning-items > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: calc(100% + 16px); margin-left: -8px; padding: 11px 8px; border: 0; border-radius: 6px; background: none; color: #c7c7cc; text-align: left; transition: color .15s, background .15s; }
+.aida-orb-meaning-items > button + button, .aida-orb-meaning-items > div + div { border-top: 1px solid #ffffff09; }
+.aida-orb-meaning-items > button:hover { background: #ffffff05; color: #f2ddbc; }
+.aida-orb-meaning-items > button > span, .aida-orb-meaning-items > div > span { min-width: 0; }
+.aida-orb-meaning-items strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; font-weight: 450; line-height: 1.5; }
+.aida-orb-meaning-items small { display: block; margin-top: 4px; color: #92929b; font-size: 10px; line-height: 1.5; }
+.aida-orb-meaning-items svg { color: #88858a; }
+.aida-orb-process-report { margin-top: 19px; padding: 13px 14px; border: 1px solid #ffffff0d; border-radius: 7px; background: #ffffff02; }
+.aida-orb-process-report .aida-orb-section-label { color: #a79a83; font-size: 7px; letter-spacing: .8px; }
+.aida-orb-process-report > p { margin: 8px 0 0; color: #b6b4b1; font-size: 11px; line-height: 1.65; }
+.aida-orb-process-report > p:first-of-type { color: #d6d1c8; font-size: 13px; line-height: 1.6; }
+.aida-orb-index-readout { margin-top: 23px; }
+.aida-orb-progress-track { height: 3px; overflow: hidden; border-radius: 2px; background: #45454c; }
+.aida-orb-progress-track > span { display: block; height: 100%; background: #d6b478; transition: width .5s; }
+.aida-orb-index-counts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+.aida-orb-index-counts > span { color: #85858e; font-size: 9px; }
+.aida-orb-index-counts strong { display: block; margin-bottom: 5px; color: #dcd9d3; font-size: 20px; font-weight: 400; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.aida-orb-instrument-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--orb-rule); color: #808089; font-size: 10px; }
+.aida-orb-instrument-state > strong { color: #bab4aa; font-weight: 400; }
+.aida-orb-revision-count { display: flex; align-items: center; gap: 16px; margin: 17px 0; }
+.aida-orb-revision-count > strong { color: #dac39e; font: 400 46px/1 var(--font-editorial,'Instrument Serif',serif); }
+.aida-orb-revision-count > span { color: #92929b; font-size: 11px; line-height: 1.7; }
+.aida-orb-held-context { margin: 20px 0; padding-left: 12px; border-left: 1px solid #b49a6d55; }
+.aida-orb-held-context > span { color: #a0927e; font: 7px/1.6 var(--mono,monospace); letter-spacing: 1px; }
+.aida-orb-held-context > strong { display: block; margin-top: 8px; color: #d9c9ac; font-size: 13px; font-weight: 450; line-height: 1.5; }
+.aida-orb-held-context > small { display: block; margin-top: 5px; color: #83838c; font-size: 10px; }
+.aida-orb-agent-report { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; color: #b9a482; font-size: 9px; }
+.aida-orb-agent-report > time { color: #85858e; font-variant-numeric: tabular-nums; }
+.aida-orb-recent-events { margin-top: 10px; }
+.aida-orb-recent-events > div { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ffffff09; }
+.aida-orb-recent-events svg { margin-top: 2px; color: #a28f71; }
+.aida-orb-recent-events > div > span { color: #bcb9b4; font-size: 11px; line-height: 1.6; }
+.aida-orb-recent-events time { display: block; margin-top: 3px; color: #808089; font-size: 9px; }
+.aida-orb-recent-events > p { color: #85858e; font-size: 11px; }
+
+/* Search and directory use the same material, but a dedicated scroll lane. */
+.aida-orb-directory { top: 149px; right: var(--orb-inset); bottom: 164px; max-height: none; }
+.aida-orb-directory-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 20px 0; }
+.aida-orb-directory-title h3 { margin: 0; font-size: 28px; }
+.aida-orb-directory-title > span { flex-shrink: 0; color: #85858e; font-size: 9px; }
+.aida-orb-cluster-note { margin: 11px 20px 0; color: #8e8e97; font-size: 10px; line-height: 1.7; }
+.aida-orb-directory-search { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin: 18px 20px 12px; padding: 0 10px; min-height: 35px; border: 1px solid #ffffff16; border-radius: 7px; background: #131315; transition: border-color .15s; }
+.aida-orb-directory-search:focus-within { border-color: #b39b7480; box-shadow: 0 0 0 2px #c2a5760d; }
+.aida-orb-directory-search > svg { color: #777780; stroke: currentColor; stroke-width: 1.5; }
+.aida-orb-directory-search > input { width: 100%; min-width: 0; padding: 8px 0; border: 0; outline: none; background: none; color: #d4d4d9; font-size: 11px; }
+.aida-orb-directory-search > input::placeholder { color: #73737d; }
+.aida-orb-directory-search > input:focus-visible { outline: none; }
+.aida-orb-directory-rows { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: #52525b transparent; }
+.aida-orb-directory-rows > button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 9px; border: 0; border-radius: 6px; background: none; color: #c9c9cd; text-align: left; transition: background .15s, color .15s; }
+.aida-orb-directory-rows > button:hover, .aida-orb-directory-rows > button.selected { background: #ffffff05; color: #ead1ab; }
+.aida-orb-directory-rows > button > i { width: 5px; height: 5px; flex-shrink: 0; border-radius: 50%; opacity: .65; }
+.aida-orb-directory-rows > button > span { flex: 1; min-width: 0; }
+.aida-orb-directory-rows strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; font-weight: 450; line-height: 1.5; }
+.aida-orb-directory-rows small { display: block; margin-top: 4px; color: #92929b; font-size: 10px; }
+.aida-orb-directory-rows > button > svg { color: #81818b; }
+.aida-orb-directory-rows > p { padding: 15px 9px; color: #9999a2; font-size: 11px; }
+.aida-orb-webgl-notice { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); max-width: 300px; padding: 25px; border: 1px solid #ffffff18; border-radius: 12px; background: #1b1b1e; text-align: center; }
+.aida-orb-webgl-notice > span { color: #e6d4ac; font-size: 14px; line-height: 1.6; }
+.aida-orb-webgl-notice > p { margin-top: 9px; color: #99999d; font-size: 11px; line-height: 1.6; }
+.aida-orb-webgl-notice > button { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 0; color: #d4b67e; font-size: 11px; }
+.aida-orb-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@keyframes orb-panel-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+@container aida-orb (min-width: 1050px) {
+  .aida-orb-view-title { top: 31px; }
+  .aida-orb-view-title h2 { font-size: 32px; }
+  .aida-orb-view-title h2 em { font-size: 43px; }
+  .aida-orb-sheet { width: 316px; }
+  .aida-orb-meaning-dock { bottom: 172px; }
+}
+@container aida-orb (max-width: 800px) {
+  .aida-orb-sheet { width: 282px; }
+  .aida-orb-sheet-body { padding: 19px 20px 31px; }
+  .aida-orb-sheet-body h3 { font-size: 28px; }
+  .aida-orb-mechanism-rail > button { padding: 8px 5px; gap: 5px; font-size: 8px; letter-spacing: .1px; }
+  .aida-orb-mechanism-rail strong { font-size: 9px; }
+}
+@container aida-orb (max-width: 620px) {
+  .aida-orb-view-title { left: 20px; top: 23px; }
+  .aida-orb-view-title h2 { font-size: 25px; }
+  .aida-orb-view-title h2 em { font-size: 34px; }
+  .aida-orb-view-title .aida-orb-presence { font-size: 10px; }
+  .aida-orb-right-meta { right: 20px; top: 24px; }
+  .aida-orb-right-meta .aida-orb-state-focus { max-width: 136px; }
+  .aida-orb-state-focus > span { font-size: 7px; }
+  .aida-orb-state-focus > strong { max-height: 46px; overflow: hidden; font-size: 10px; }
+  .aida-orb-state-focus > small { display: none; }
+  .aida-orb-index-button > span:nth-child(2) { min-width: 73px; }
+  .aida-orb-index-button > svg { display: none; }
+  .aida-orb-bottom { left: 20px; right: 20px; bottom: 23px; }
+  .aida-orb-mechanism-rail { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 12px; }
+  .aida-orb-mechanism-rail > button { min-height: 30px; font-size: 8px; }
+  .aida-orb-mechanism-rail > button:nth-child(n+4) { border-top: 1px solid #ffffff0d; }
+  .aida-orb-mechanism-rail > button:nth-child(3n+1)::before { display: none; }
+  .aida-orb-mechanism-rail > button:first-child { border-radius: 7px 0 0 0; }
+  .aida-orb-mechanism-rail > button:nth-child(3) { border-radius: 0 7px 0 0; }
+  .aida-orb-mechanism-rail > button:nth-child(4) { border-radius: 0 0 0 7px; }
+  .aida-orb-mechanism-rail > button:last-child { border-radius: 0 0 7px 0; }
+  .aida-orb-interaction-hint > b, .aida-orb-interaction-hint > span { display: none; }
+  .aida-orb-interaction-hint > button > small { display: none; }
+  .aida-orb-controls { gap: 0; }
+  .aida-orb-controls > button { width: 26px; height: 28px; }
+  .aida-orb-controls > span { margin: 0 4px; }
+  .aida-orb-last-event { font-size: 9px; margin-bottom: 12px; }
+  .aida-orb-last-event > time { font-size: 8px; }
+  .aida-orb-sheet { max-height: calc(100% - 315px); }
+  .aida-orb-meaning-dock { left: 20px; bottom: 194px; width: min(282px,calc(100% - 40px)); }
+  .aida-orb-instrument-panel { right: 20px; top: 127px; }
+  .aida-orb-directory { left: 20px; right: 20px; top: 127px; bottom: 194px; width: auto; max-height: none; }
+  .aida-orb-hover { right: 20px; bottom: 197px; width: 248px; }
+  .aida-orb-callout { width: 142px; }
+  .aida-orb-callout > strong { font-size: 11px; }
+  .aida-orb-callout.cluster > strong { font-size: 12px; }
+}
+@container aida-orb (max-width: 420px) {
+  .aida-orb-view-title { max-width: 51%; }
+  .aida-orb-view-title h2 { font-size: 22px; }
+  .aida-orb-view-title h2 em { font-size: 29px; }
+  .aida-orb-index-mini { width: 20px; height: 20px; }
+  .aida-orb-right-meta button { font-size: 9px; }
+  .aida-orb-index-button small { font-size: 8px; }
+  .aida-orb-index-button > span:nth-child(2) { min-width: 63px; }
+  .aida-orb-right-meta .aida-orb-state-focus { max-width: 112px; }
+  .aida-orb-state-focus > span { font-size: 7px; letter-spacing: .5px; }
+  .aida-orb-sheet { width: calc(100% - 40px); }
+  .aida-orb-hover { width: 230px; }
+}
+@container aida-orb (max-height: 620px) {
+  .aida-orb-view-title { top: 18px; }
+  .aida-orb-view-title h2 { margin-top: 8px; font-size: 23px; }
+  .aida-orb-view-title h2 em { font-size: 30px; }
+  .aida-orb-right-meta { top: 20px; }
+  .aida-orb-sheet { max-height: calc(100% - 228px); }
+  .aida-orb-meaning-dock { bottom: 128px; }
+  .aida-orb-instrument-panel { top: 100px; }
+  .aida-orb-directory { top: 100px; bottom: 128px; max-height: none; }
+  .aida-orb-directory-title { padding-top: 10px; }
+  .aida-orb-directory-title h3 { font-size: 23px; }
+  .aida-orb-directory-search { min-height: 30px; margin-top: 11px; margin-bottom: 8px; }
+  .aida-orb-directory-search > input { padding-top: 6px; padding-bottom: 6px; }
+  .aida-orb-directory-rows > button { padding-top: 9px; padding-bottom: 9px; }
+  .aida-orb-sheet-header { min-height: 39px; padding-top: 6px; padding-bottom: 6px; }
+  .aida-orb-sheet-body { padding-top: 14px; padding-bottom: 26px; }
+  .aida-orb-sheet-body h3 { font-size: 25px; }
+  .aida-orb-sheet-footer { gap: 10px; padding-top: 11px; padding-bottom: 12px; }
+  .aida-orb-last-event { display: none; }
+  .aida-orb-mechanism-rail { margin-bottom: 9px; }
+  .aida-orb-bottom { bottom: 15px; }
+  .aida-orb-hover { bottom: 131px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aida-orb *, .aida-orb *::before, .aida-orb *::after { transition: none !important; animation: none !important; }
+}

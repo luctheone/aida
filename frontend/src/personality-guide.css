@@ -1,0 +1,21 @@
+.personality-guide{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%;font-family:'Instrument Sans',sans-serif;color:#b9b3a7}
+.personality-guide-explanation{font-size:10px;line-height:1.8;color:#929086;margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid #ffffff09}
+.personality-guide-content{max-height:48dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#57544d transparent;padding:0 9px 14px 0;overflow-wrap:anywhere;user-select:text}
+.personality-guide-content:focus-visible{outline:1px solid #ad956b77;outline-offset:4px;border-radius:3px}
+.personality-guide-content>h2{font:400 28px/1.2 'Instrument Serif',serif;letter-spacing:-.2px;color:#dfd8c9;margin:0 0 13px}
+.personality-guide-content>h2+p{font-size:9px;line-height:1.7;color:#858379;margin:0 0 22px}
+.personality-guide-content>h3,.personality-guide-content>h4{font:500 13px/1.55 'Instrument Sans',sans-serif;letter-spacing:-.15px;color:#d5cbb8;margin:27px 0 12px}
+.personality-guide-content>h4{font-size:12px}
+.personality-guide-content>p{font-size:11px;line-height:1.9;color:#b6b0a4;margin:0 0 15px}
+.personality-guide-content strong{font-weight:550;color:#d0c7b5}
+.personality-guide-content em{font-style:italic;color:inherit}
+.personality-guide-content a,.personality-guide-prompt-link{display:inline;padding:0;margin:0;background:none;border:0;font:inherit;color:#c9af83;text-decoration:underline;text-decoration-color:#c9af8355;text-underline-offset:3px;cursor:pointer;text-align:inherit}
+.personality-guide-content a:hover,.personality-guide-prompt-link:hover{color:#ead3a8;text-decoration-color:currentColor}
+.personality-guide-content a:focus-visible,.personality-guide-prompt-link:focus-visible{outline:1px solid #c9af83;outline-offset:3px;border-radius:2px}
+.personality-modal-scope .personality-guide{padding:24px;overflow:hidden}
+.personality-modal-scope .personality-guide-content{max-height:56dvh;padding-right:17px}
+.personality-modal-scope .personality-guide-content>h2{font-size:34px}
+.personality-modal-scope .personality-guide-content>h3{font-size:15px;margin-top:30px}
+.personality-modal-scope .personality-guide-content>p{font-size:13px;line-height:1.9}
+.personality-modal-scope .personality-guide-content>h2+p{font-size:10px}
+@media(max-width:600px){.personality-modal-scope .personality-guide{padding:18px}.personality-modal-scope .personality-guide-content{max-height:59dvh;padding-right:8px}.personality-modal-scope .personality-guide-content>h2{font-size:30px}.personality-modal-scope .personality-guide-content>p{font-size:12px}}

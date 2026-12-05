@@ -1,0 +1,1 @@
+export function sourceImageMatte(t){if(!t?.length||t.length%4)return null;let e=0,n=0,a=0;for(let o=0;o<t.length;o+=4){const c=t[o+3]/255;c<.94&&e++,!(c<.12)&&(n+=c,a+=c*(.2126*t[o]+.7152*t[o+1]+.0722*t[o+2])/255)}if(e/(t.length/4)<.04||!n)return null;const s=a/n;return s<.4?"light":s>.72?"dark":null}

@@ -1,0 +1,58 @@
+/* Unified workspace: restyle editable surfaces, preserve source-image pixels,
+   semantic forms, measured wrappers and the board's camera/performance model. */
+.unified-desk .desk-board-layer .evidence-board{--font-editorial:'Instrument Sans',Inter,sans-serif;--board-ivory:#e7e4dd;--board-muted:#96958d;--board-gold:#dcad6e;font-family:'Instrument Sans',Inter,sans-serif}
+.unified-desk .desk-board-layer .canvas-object{color:#dfdcd4;outline-color:transparent}
+.unified-desk .desk-board-layer .canvas-object:hover{outline-color:#ffffff25}
+.unified-desk .desk-board-layer .canvas-object.is-selected,.unified-desk .desk-board-layer .canvas-object.is-selected:hover,.unified-desk .desk-board-layer .canvas-object:focus-visible{outline-color:#dcad6e99}
+.unified-desk .desk-board-layer .object-tools{border-radius:9px;border-color:#ffffff0b;background:linear-gradient(145deg,#2e2e2e,#222222);box-shadow:-1px -1px 3px #ffffff06,2px 3px 7px #0005;color:#aaa79e}
+
+/* Working notes stay loose on the canvas. The exact source composition uses
+   its own original typography and bounds rather than this editable furniture. */
+.unified-desk .desk-board-layer :is(.form-paper,.form-record){border-radius:0;border:0;background:transparent;color:#d5d1c7;box-shadow:none}
+.unified-desk .desk-board-layer .paper-label{color:#8d8a80;letter-spacing:.75px}
+.unified-desk .desk-board-layer :is(.form-paper,.form-record)>h3{font:500 25px/1.2 'Instrument Sans',Inter,sans-serif;letter-spacing:-.65px;color:#e7e2d8}
+.unified-desk .desk-board-layer :is(.form-paper,.form-record) .object-copy{font:400 13px/1.75 'Instrument Sans',Inter,sans-serif;letter-spacing:-.05px;color:#bbb6aa}
+.unified-desk .desk-board-layer :is(.form-paper,.form-record) .object-copy h4{font:500 12px/1.5 'Instrument Sans',Inter,sans-serif;color:#dbd2c0}
+.unified-desk .desk-board-layer .form-paper .object-review{color:#a28d6e;border-top-color:#ffffff0a}
+.unified-desk .desk-board-layer .form-paper .object-date{color:#d2ac75}
+.unified-desk .desk-board-layer .has-height .object-copy,.unified-desk .desk-board-layer .has-height .fragment-text{overflow-x:hidden;scrollbar-color:#71654e55 transparent}
+.unified-desk .desk-board-layer .fragment-text{border-radius:12px;background:linear-gradient(145deg,#292929,#202020);color:#c8c2b6;box-shadow:inset 0 1px #ffffff08;font-family:'Instrument Sans',Inter,sans-serif}
+
+/* A strategy remains a loose annotation; commitments retain their separate
+   saved-date furniture. The shared type and material make both part of AIDA. */
+.unified-desk .desk-board-layer .form-annotation>h3{font:500 26px/1.18 'Instrument Sans',Inter,sans-serif;letter-spacing:-.6px;color:#d6b782}
+.unified-desk .desk-board-layer .form-annotation .object-copy{font:400 17px/1.5 'Instrument Sans',Inter,sans-serif;letter-spacing:-.1px;color:#c4bfb3}
+.unified-desk .desk-board-layer .form-annotation.is-source-text .object-copy{font:400 17px/1.45 'Instrument Sans',Inter,sans-serif;letter-spacing:-.1px;color:#c4bfb3}
+.unified-desk .desk-board-layer .form-annotation .object-copy h4{font:500 20px/1.25 'Instrument Sans',Inter,sans-serif;letter-spacing:-.3px;color:#d6b782}
+.unified-desk .desk-board-layer .object-review{color:#a18f71}
+.unified-desk .desk-board-layer .object-date{color:#c9aa77}
+.unified-desk .desk-board-layer .canvas-excerpt-end{color:#9c8765}
+.unified-desk .desk-board-layer .form-commitment{border-radius:12px;background:linear-gradient(145deg,#2c2c2c,#232323);box-shadow:inset 0 1px #ffffff07,0 3px 9px #0003}
+.unified-desk .desk-board-layer .commitment-heading>h3{color:#e0d9ca}
+.unified-desk .desk-board-layer .commitment-context{color:#aaa496}
+.unified-desk .desk-board-layer .form-commitment>footer{color:#b59d79}
+
+/* Grouped-space mode is a reading lens over the same saved scene. Images and
+   their fill/crop/matte rules are deliberately not overridden here. */
+.unified-desk .desk-board-layer .space-frame{border-radius:18px;border-color:#46443d;background:linear-gradient(145deg,#2a2a2af5,#202020f5);box-shadow:0 6px 18px #0004,inset 0 1px #ffffff07}
+.unified-desk .desk-board-layer .space-frame:hover{border-color:#8e7752;background:linear-gradient(145deg,#30302df5,#262623f5)}
+.unified-desk .desk-board-layer .space-frame h3{font-family:'Instrument Sans',Inter,sans-serif;font-weight:500;color:#e0d9cc}
+.unified-desk .desk-board-layer .space-thread{border-top-color:#ffffff0b}
+.unified-desk .desk-board-layer .space-thread>strong{color:#cec6b5}
+.unified-desk .desk-board-layer .space-frame>footer{border-top-color:#ffffff08;color:#999181}
+.unified-desk .desk-board-layer .board-empty h2{font:500 26px/1.2 'Instrument Sans',Inter,sans-serif;letter-spacing:-.6px}
+.unified-desk .desk-board-layer .board-canvas-tools{background:linear-gradient(145deg,#282828f5,#1d1d1df5);box-shadow:inset 0 1px #ffffff07,0 5px 20px #0005}
+.unified-desk .desk-board-layer .board-canvas-tools>button{border-radius:50%;background:linear-gradient(145deg,#303030,#242424);box-shadow:-1px -1px 3px #ffffff05,2px 3px 5px #0005;color:#b6afa1}
+.unified-desk .desk-board-layer .board-canvas-tools>button:hover{background:linear-gradient(145deg,#373632,#2c2a25);color:#e2c38c}
+.unified-desk .desk-board-layer .board-canvas-tools>button.active{background:linear-gradient(145deg,#1d1d1d,#282723);box-shadow:inset 1px 2px 4px #0008;color:#d6b782}
+.unified-desk .desk-board-layer .board-canvas-tools>:is(.fit-all-control,.read-context-control){border-radius:16px}
+.unified-desk .desk-board-layer .figma-source-object{padding:0;min-height:0;border:0;background:transparent;border-radius:0;box-shadow:none}
+.unified-desk .desk-board-layer .figma-source-object>img.aida-source-bitmap{background:transparent;border:0;border-radius:0;box-shadow:none}
+.unified-desk .desk-board-layer .is-source-layout .board-heading h2{font-family:'Instrument Sans',Inter,sans-serif}
+@media(prefers-reduced-motion:reduce){.unified-desk .desk-board-layer .canvas-object,.unified-desk .desk-board-layer .object-tools,.unified-desk .desk-board-layer .space-frame{transition:none}}
+.unified-desk .board-repository-picker{display:inline-grid;grid-template-columns:minmax(0,1fr) 12px;align-items:center;position:relative;max-width:100%;border:1px solid #ffffff1b;border-radius:8px;background:#222;color:#f2efeb;box-shadow:0 3px 8px #0003}
+.unified-desk .board-repository-picker select{appearance:none;grid-column:1/-1;width:100%;max-width:min(216px,72vw);min-height:32px;padding:5px 29px 5px 10px;color:inherit;font:500 13px/1.25 'Instrument Sans',sans-serif;background:none;border:0;border-radius:inherit;text-overflow:ellipsis;cursor:pointer}
+.unified-desk .board-repository-picker select:focus-visible{outline:2px solid #c6ad84;outline-offset:2px}
+.unified-desk .board-repository-picker select:disabled{opacity:.55;cursor:default}
+.unified-desk .board-repository-picker svg{position:absolute;right:9px;pointer-events:none;color:#b9b5b0}
+@media(max-width:480px){.unified-desk .desk-board-layer .board-heading-copy.has-board-picker{display:grid}}

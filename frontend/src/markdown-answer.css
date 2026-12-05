@@ -1,0 +1,40 @@
+/* One reading language for a responder's answer: Instrument Serif headings, graphite code sheets,
+   amber only where a control lives. Both the agent thread and the chat dock mount these blocks. */
+.md-answer{overflow-wrap:anywhere}
+.md-answer>*{margin:0 0 10px}
+.md-answer>*:last-child{margin-bottom:0}
+.md-answer h2{font:400 15px/1.45 'Instrument Serif',serif;letter-spacing:-.2px;color:#e7dcc9;margin:16px 0 7px}
+.md-answer h3{font:600 13px/1.5 'Instrument Sans',sans-serif;letter-spacing:-.1px;color:#e2dfd4;margin:14px 0 6px}
+.md-answer h4{font:400 9px/1.5 'Instrument Sans',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#a29f95;margin:13px 0 6px}
+.md-answer strong{font-weight:600;color:#e6e3d8}
+.md-answer em{font-style:italic;color:inherit}
+.md-answer hr{border:0;height:1px;background:#ffffff0a;margin:14px 0}
+.md-answer blockquote{margin:0 0 10px;padding:2px 0 2px 12px;border-left:2px solid #c39a5f3d;color:#b1afa5;font-size:.97em;line-height:1.8;white-space:pre-line}
+.md-answer code{font-family:'SF Mono',ui-monospace,Menlo,monospace;font-size:.92em;background:#ffffff0a;border:1px solid #ffffff0d;border-radius:5px;padding:1px 5px}
+.md-list{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.md-answer ul.md-list{list-style:disc}
+.md-answer ol.md-list{list-style:decimal}
+.md-list li{line-height:1.75;padding-left:2px;margin-left:var(--md-indent,0px)}
+.md-list li::marker{color:#a9834f;font-size:.9em}
+.md-list .md-task{display:flex;align-items:flex-start;gap:7px;list-style:none;margin-left:calc(var(--md-indent,0px) - 14px);padding-left:0}
+.md-list .md-task>svg{flex-shrink:0;margin-top:.42em;color:#8f8d84}
+.md-list .md-task[data-checked=true]>svg{color:#c99a5f}
+.md-list .md-task[data-checked=true]>span{color:#8e8c83}
+.md-link{color:#e0bd85;text-decoration:underline;text-decoration-color:#d8ac6a55;text-underline-offset:2px;cursor:pointer}
+.md-link:hover{color:#f2d3a1;text-decoration-color:#e6b76e}
+.md-link-note{margin-left:6px;font-size:8px;letter-spacing:.4px;color:#9c9a90;white-space:nowrap}
+.md-code{margin:0 0 12px;border:1px solid #ffffff0a;border-radius:12px;background:#121211;overflow:hidden;box-shadow:inset 0 1px #ffffff08,0 6px 16px #0004}
+.md-code-rail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 11px;border-bottom:1px solid #ffffff08;background:#191918}
+.md-code-rail>span{font-size:8px;letter-spacing:1.1px;text-transform:uppercase;color:#8b897f}
+.md-code-rail>button{display:flex;align-items:center;gap:5px;font:400 9px/1 'Instrument Sans',sans-serif;padding:5px 8px;border-radius:7px;background:#222221;border:1px solid #ffffff0a;color:#a8a69c}
+.md-code-rail>button:hover{color:#e0cdaa;border-color:#d8ac6a33}
+.md-code pre{margin:0;padding:11px 12px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#6a685f55 transparent}
+.md-code code{font-family:'SF Mono',ui-monospace,Menlo,monospace;font-size:10.5px;line-height:1.65;background:none;border:0;padding:0;color:#cfd4cb;white-space:pre}
+.md-table-wrap{margin:0 0 12px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#6a685f55 transparent}
+.md-table{border-collapse:collapse;font-size:11px;line-height:1.6}
+.md-table th{font:400 8px/1.5 'Instrument Sans',sans-serif;letter-spacing:.9px;text-transform:uppercase;color:#9b9990;padding:8px 12px;border-bottom:1px solid #ffffff12;white-space:nowrap;text-align:left}
+.md-table td{padding:8px 12px;border-bottom:1px solid #ffffff08;color:#cccabf;vertical-align:top}
+.md-table tr:last-child>td{border-bottom:0}
+.md-table th[data-align=right],.md-table td[data-align=right]{text-align:right}
+.md-table th[data-align=center],.md-table td[data-align=center]{text-align:center}
+.md-table td code,.md-table th code{font-size:.9em}

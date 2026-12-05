@@ -1,0 +1,17 @@
+.repository-network{position:relative;flex:1;min-height:190px;overflow:hidden;background:#1c1d1f;border-radius:10px;isolation:isolate;contain:layout paint}
+.repository-network>canvas{display:block;width:100%;height:100%;position:absolute;inset:0;outline:none;touch-action:none;cursor:grab}
+.repository-network>canvas:focus-visible{box-shadow:inset 0 0 0 1px #c9aa7180;border-radius:10px}
+.repository-network-controls{position:absolute;right:10px;top:10px;display:flex;gap:4px;z-index:2;opacity:.75;transition:opacity .15s}
+.repository-network:hover .repository-network-controls,.repository-network:focus-within .repository-network-controls{opacity:1}
+.repository-network-controls>.instrument-button{width:26px;height:26px;min-width:0;background:linear-gradient(145deg,#303135e8,#232428ed);border-color:#ffffff08;color:#9da1aa;border-radius:50%;box-shadow:inset 0 1px #ffffff08,1px 2px 5px #0006}
+.repository-network-controls>.instrument-button svg{width:11px;height:11px}
+.repository-network-controls>.instrument-button:hover{color:#dfbd87}
+.repository-network-key{position:absolute;bottom:10px;left:12px;font:8px/1.4 'Instrument Sans',sans-serif;color:#6f747d;pointer-events:none;user-select:none}
+.repository-network-hover{position:absolute;left:12px;right:12px;bottom:31px;font:10px/1.5 'Instrument Sans',sans-serif;color:#d6c8b2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;user-select:none}
+.repository-network-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.repository-network>.repository-empty{position:absolute;inset:0;pointer-events:none}
+.memory-repository.is-panel .repository-network{min-height:210px;background:linear-gradient(150deg,#202124,#1b1c1f);border:1px solid #ffffff05;border-radius:11px}
+.memory-repository.is-panel .repository-network-controls{right:8px;top:8px;gap:3px}
+.memory-repository.is-panel .repository-network-controls>.instrument-button{width:24px;height:24px}
+.memory-repository.is-panel .repository-network-key{font-size:7px;bottom:9px;left:10px}
+@media(prefers-reduced-motion:reduce){.repository-network-controls{transition:none}}

@@ -1,0 +1,49 @@
+.personality-settings{display:flex;flex-direction:column;min-height:0;max-width:100%;color:#d6d2c8;font-family:'Instrument Sans',sans-serif}
+.personality-settings>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.personality-back{display:flex;align-items:center;gap:6px;color:#a8a294;font-size:10px;padding:5px 0}
+.personality-settings>header>.instrument-button{height:27px;width:27px}
+.personality-settings>header>.instrument-button svg{height:12px;width:12px}
+.personality-title{margin:20px 0 23px}
+.personality-title h2{font:400 24px/1.25 'Instrument Sans',sans-serif;letter-spacing:-.5px;color:#e2ded4}
+.personality-title p{font-size:10px;line-height:1.7;color:#8f8a7f;margin-top:8px}
+.personality-editor-form{display:flex;flex-direction:column;min-height:0;gap:10px}
+.personality-editor-form>label{font-size:11px;color:#d7cfbf}
+.personality-description{font-size:10px;line-height:1.8;color:#9a9487;margin:0 0 4px}
+.personality-editor-form>textarea{width:100%;min-width:0;min-height:285px;height:38dvh;max-height:55dvh;resize:vertical;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff0b;border-radius:12px;background:#181818;box-shadow:inset 2px 3px 6px #0005;padding:13px;color:#d4cfc2;font:400 11px/1.85 'Instrument Sans',sans-serif;scrollbar-width:thin;scrollbar-color:#5b574d transparent}
+.personality-editor-form>textarea:focus{outline:1px solid #b3986a88;outline-offset:1px;box-shadow:inset 2px 3px 6px #0005}
+.personality-meter{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px;color:#8f8779}
+.personality-meter .is-over-limit{color:#d49c83}
+.personality-editor-form>footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.personality-editor-form>footer>button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;color:#a79b85;line-height:1.5;min-height:34px;padding:7px 4px}
+.personality-editor-form>footer>.personality-save{background:linear-gradient(145deg,#38352f,#2b2925);border:1px solid #ffffff09;border-radius:10px;box-shadow:inset 0 1px #ffffff07,2px 3px 6px #0004;padding:8px 12px;color:#dfc89f}
+.personality-editor-form button:disabled{opacity:.4;cursor:default}
+.personality-error{color:#d3a28b;font-size:10px;line-height:1.75;padding:10px 0}
+.personality-error>button{display:flex;align-items:center;gap:6px;color:#d1b88f;font-size:10px;margin-top:10px;padding:4px 0}
+.personality-notice{display:flex;gap:6px;align-items:center;color:#c6b48e;font-size:10px;line-height:1.6;padding-top:7px}
+.personality-storage{font-size:8px;line-height:1.7;color:#77736a;padding:10px 0 6px}
+.personality-modal-scope{display:contents!important}
+.personality-modal-scope .modal{width:min(820px,calc(100vw - 40px));max-height:calc(100dvh - 40px)}
+.personality-modal-scope .personality-editor-form{padding:24px;overflow-y:auto;min-height:0}
+.personality-modal-scope .personality-editor-form>textarea{height:48dvh;min-height:240px;max-height:none;resize:none;font-size:13px;line-height:1.9;flex-shrink:0}
+.personality-modal-scope .personality-description{font-size:11px}
+.personality-modal-scope .personality-meter{font-size:9px}
+.personality-modal-scope .personality-editor-form>footer{justify-content:flex-end;gap:20px}
+.desk-settings-pane[hidden],.workspace-settings>[hidden]{display:none!important}
+.workspace-personality-pane{min-height:0}
+@media(max-height:720px){.personality-title{margin:12px 0 17px}.personality-editor-form>textarea{min-height:180px;height:31dvh}.personality-editor-form>footer{margin-top:4px}}
+@media(max-width:600px){.personality-modal-scope .modal{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}.personality-modal-scope .personality-editor-form{padding:18px}}
+
+.personality-content{display:flex;flex-direction:column;min-height:0;gap:18px}
+.personality-content>.instrument-segments{flex-shrink:0;width:100%}
+.personality-content>.instrument-segments>button{font-size:10px;min-height:30px;padding:7px 9px}
+.personality-content>.personality-guide{max-height:49dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#57544c transparent}
+.personality-modal-scope .personality-content{padding:24px;overflow-y:auto;max-height:calc(100dvh - 170px)}
+.personality-modal-scope .personality-content>.personality-editor-form{padding:0;overflow:visible;flex-shrink:0}
+.personality-modal-scope .personality-content>.personality-guide{max-height:none;overflow:visible}
+.personality-modal-scope .personality-content>.instrument-segments{position:sticky;top:0;z-index:2;background:#202020;box-shadow:0 6px 12px #202020}
+
+.personality-content.is-guide>.personality-guide{height:49dvh;max-height:none;overflow:hidden}
+.personality-content.is-guide .personality-guide-content{flex:1;max-height:none}
+.personality-modal-scope .personality-content.is-guide{overflow:hidden}
+.personality-modal-scope .personality-content.is-guide>.personality-guide{height:60dvh;max-height:calc(100dvh - 250px);padding:0;overflow:hidden;flex-shrink:0}
+.personality-guide-source{color:#c9af83}.personality-guide-source small{display:block;color:#838177;font-size:.85em;line-height:1.7;overflow-wrap:anywhere;margin:5px 0 12px;user-select:text}

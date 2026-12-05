@@ -1,0 +1,19 @@
+/* The original is the visual evidence. Viewport chrome stays out of its way. */
+.aida-image-backdrop{position:fixed;inset:0;z-index:1000;background:#0b0c0eeb;-webkit-app-region:no-drag}
+.aida-image-sheet{position:absolute;inset:25px;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#1b1c1f;border:1px solid #45474d;border-radius:10px;box-shadow:0 35px 110px #0008;color:#eae7de;-webkit-app-region:no-drag}
+.aida-image-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:25px;min-height:64px;flex:0 0 64px;padding:0 20px 0 26px;border-bottom:1px solid #3b3d43;background:#242528}
+.aida-image-sheet h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/21px var(--font-sans);letter-spacing:0;color:#d9d6cd;margin:0}
+.aida-image-sheet .image-sheet-controls{display:flex;align-items:center;gap:5px;flex:none}
+.aida-image-sheet .image-sheet-controls>button{display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#92949d;font:12px/20px var(--font-sans)}
+.aida-image-sheet .image-sheet-controls>button:hover{background:#34363b;border-color:#4c4e54;color:#edc16e}
+.aida-image-sheet .image-sheet-controls>button:disabled{opacity:.35;cursor:default}
+.aida-image-sheet .image-sheet-controls>button:focus-visible{outline:2px solid #edc16e;outline-offset:3px}
+.aida-image-sheet .image-sheet-controls>button:last-child{margin-left:15px;border-left:1px solid #47494f;border-radius:0;padding-left:17px}
+.aida-image-sheet .image-sheet-viewport{flex:1;min-height:0;overflow:auto;touch-action:none;cursor:grab;scrollbar-width:thin;scrollbar-color:#55565b #1b1c1f}
+.aida-image-sheet .image-sheet-viewport:focus-visible{outline:1px solid #edc16e;outline-offset:-3px}
+.aida-image-sheet .image-sheet-viewport.is-panning{cursor:grabbing}
+.aida-image-sheet .image-sheet-stage{position:relative;background:#1b1c1f}
+.aida-image-sheet .image-sheet-stage>img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block;max-width:none;max-height:none;object-fit:contain;pointer-events:none;box-shadow:0 8px 35px #0005;user-select:none}
+.aida-image-backdrop.is-native .aida-image-sheet{top:43px}
+@media(max-width:650px){.aida-image-sheet{inset:10px;border-radius:7px}.aida-image-sheet>header{min-height:56px;flex-basis:56px;gap:10px;padding-inline:15px}.aida-image-sheet h2{font-size:12px}.aida-image-sheet .image-sheet-controls{gap:1px}.aida-image-sheet .image-sheet-controls>button{min-width:27px;height:30px;padding-inline:4px;font-size:11px}.aida-image-sheet .image-sheet-controls>button:last-child{margin-left:7px;padding-left:10px}}
+@media(max-width:400px){.aida-image-sheet>header{align-items:flex-start;flex-direction:column;gap:6px;padding:13px 14px;min-height:90px;flex-basis:90px}.aida-image-sheet h2{max-width:100%}.aida-image-sheet .image-sheet-controls{align-self:flex-end}.aida-image-sheet .image-sheet-controls>button{min-width:30px}}

@@ -1,0 +1,116 @@
+/* Objects on a research canvas: the material is visible, the record UI is not. */
+.evidence-board .canvas-object{position:relative;width:100%;min-height:80px;outline:1px solid transparent;outline-offset:9px;cursor:grab;transition:opacity .18s,outline-color .16s;overflow:visible;color:#f1efea}
+.evidence-board .canvas-object.has-height{height:100%;min-height:0}
+.evidence-board .canvas-object:focus-visible,.evidence-board .canvas-object.is-selected{outline-color:#edc16e99}
+.evidence-board .canvas-object:hover{outline-color:#ffffff28}
+.evidence-board .canvas-object.is-selected:hover{outline-color:#edc16e99}
+.evidence-board .canvas-object.is-muted{opacity:.22}
+.evidence-board .canvas-object.is-muted:hover{opacity:.82}
+.evidence-board.is-source-layout .react-flow{background:#1e1e1e}
+/* The archive view is a source composition, not a set of generated CRM cards.
+   Bounds can be smaller than normal editable-card minimums. */
+.evidence-board .figma-source-object{height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline-offset:3px;cursor:pointer}
+.evidence-board .figma-source-object.is-source-words{display:flex;flex-direction:column;line-height:normal;overflow:visible}
+.evidence-board .figma-source-words{width:100%;white-space:pre-wrap;overflow-wrap:normal;flex:none}
+.evidence-board .figma-source-object>img.aida-source-bitmap{display:block;width:100%;height:100%;object-fit:fill;object-position:left top;border:0;border-radius:0;box-shadow:none;background:transparent;pointer-events:none}
+.evidence-board .figma-source-object .react-flow__handle{opacity:0!important;pointer-events:none!important}
+.evidence-board .figma-native-drawings{position:absolute;z-index:0;overflow:visible;pointer-events:none;user-select:none}
+.evidence-board.is-source-layout .board-legend>span:last-child{display:flex}
+.evidence-board.is-source-layout .board-legend{gap:18px;max-width:calc(100% - 390px)}
+@media(max-width:1000px){.evidence-board.is-source-layout .board-legend{max-width:calc(100% - 300px)}.evidence-board.is-source-layout .board-legend>span:last-child{display:none}}
+.evidence-board .canvas-object h3{margin:0;overflow-wrap:anywhere;scrollbar-width:none}
+.evidence-board .object-tools{position:absolute;right:0;top:-27px;display:flex;align-items:center;gap:10px;padding:5px 7px;background:#292a2d;border:1px solid #4b4c50;border-radius:5px;color:#b7b6b2;opacity:0;pointer-events:none;font:9px/1.2 var(--font-sans);white-space:nowrap;z-index:3}
+.evidence-board .object-tools>span{display:flex;align-items:center;gap:4px}
+.evidence-board .object-tools>button{display:grid;place-items:center;padding:0;color:#edc16e;pointer-events:auto;cursor:pointer;outline-offset:4px}
+.evidence-board .canvas-object:hover .object-tools,.evidence-board .canvas-object:focus-within .object-tools,.evidence-board .canvas-object.is-selected .object-tools{opacity:1}
+.evidence-board .canvas-object .react-flow__handle{width:7px;height:7px;opacity:0;border:1px solid #edc16e;background:#292a2d;transition:opacity .16s}
+.evidence-board .canvas-object:hover .react-flow__handle,.evidence-board .canvas-object:focus-within .react-flow__handle,.evidence-board .canvas-object.is-selected .react-flow__handle{opacity:1}
+.evidence-board .canvas-object .react-flow__handle-top{top:-8px}.evidence-board .canvas-object .react-flow__handle-bottom{bottom:-8px}.evidence-board .canvas-object .react-flow__handle-left{left:-8px}.evidence-board .canvas-object .react-flow__handle-right{right:-8px}
+.evidence-board .react-flow__resize-control.line{border-width:1px;opacity:.4}.evidence-board .react-flow__resize-control.handle{width:7px;height:7px;border-radius:0;border:1px solid #1e1e1f}
+/* A company is a large recognizable territorial mark, never an avatar chip. */
+.evidence-board .form-landmark{display:flex;flex-direction:column;justify-content:center}
+.evidence-board .landmark-identity{display:flex;align-items:center;gap:18px;min-height:100px;flex:1;min-width:0}
+.evidence-board .landmark-identity>img{display:block;width:27%;max-height:140px;aspect-ratio:1;object-fit:contain;flex-shrink:0;border-radius:0}
+.evidence-board .landmark-identity>h3{font:550 clamp(40px,5cqw,78px)/.97 var(--font-sans);letter-spacing:-3px;color:#efede7}
+.evidence-board .landmark-context{font:12px/1.7 var(--font-sans);color:#a2a2a7;max-width:430px;margin:17px 0 0;white-space:pre-line}
+/* Portraits are pinned images with a caption underneath. */
+.evidence-board .form-portrait{display:flex;flex-direction:column}
+.evidence-board .portrait-image{position:relative;width:100%;aspect-ratio:1.12;margin:0 0 13px;overflow:hidden;background:#303134;border:1px solid #ffffff18;flex-shrink:0;box-shadow:0 5px 17px #0002}
+.evidence-board .portrait-image>img{display:block;width:100%;height:100%;object-fit:var(--image-fit);object-position:50% 35%;pointer-events:none}
+.evidence-board .portrait-image>span{display:grid;place-items:center;height:100%;font:64px var(--font-editorial);color:#b7aaa0;background:linear-gradient(155deg,#4b4a4c,#252527)}
+.evidence-board .form-portrait.has-height .portrait-image{aspect-ratio:auto;flex:1;min-height:45px}
+.evidence-board .form-portrait>h3{font:500 20px/1.15 var(--font-sans);letter-spacing:-.5px}
+.evidence-board .portrait-context{font:12px/1.6 var(--font-sans);color:#b5b3ae;margin:6px 0 0;white-space:pre-line}
+/* Original captures retain their image proportions, without a template frame. */
+.evidence-board .form-image{display:flex;flex-direction:column}
+.evidence-board .fragment-image{margin:0;min-height:0;flex:1;display:flex;align-items:flex-start;justify-content:flex-start}
+.evidence-board .fragment-image>img{display:block;width:100%;height:auto;object-fit:var(--image-fit);object-position:left top;box-shadow:0 3px 12px #0003;pointer-events:none}
+.evidence-board .form-image.has-height .fragment-image>img{height:100%;min-height:0}
+.evidence-board .fragment-caption{display:flex;align-items:baseline;gap:12px;padding-top:9px;color:#b9b8b3}
+.evidence-board .fragment-caption>h3{font:11px/1.4 var(--font-sans);flex:1}
+.evidence-board .fragment-caption>time{font:9px/1.4 var(--font-sans);color:#939399;white-space:nowrap}
+.evidence-board .fragment-text{background:#f2efe8;color:#292a2b;padding:22px;font:13px/1.65 var(--font-sans)}
+.evidence-board .fragment-text p{white-space:pre-wrap}
+/* Thinking is legible on the canvas. No clamped two-line CRM descriptions. */
+.evidence-board .form-annotation{padding:3px 0 5px;display:flex;flex-direction:column;justify-content:flex-start}
+.evidence-board .form-annotation>h3{font:400 29px/1.12 var(--font-editorial);letter-spacing:-.3px;color:#e4c38a}
+.evidence-board .form-annotation .object-copy{font:17px/1.5 var(--font-editorial);letter-spacing:.1px;color:#d2d0c9;margin-top:12px}
+.evidence-board .form-annotation.is-source-text{padding:0}
+.evidence-board .form-annotation.is-source-text .object-copy{margin:0;font:17px/1.45 var(--font-editorial);letter-spacing:.08px;color:#d2d0c9}
+.evidence-board .form-annotation.is-source-text .object-copy p{margin-bottom:14px}
+.evidence-board .object-copy p{margin:0 0 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.evidence-board .object-copy p:last-child{margin-bottom:0}
+.evidence-board .object-copy h4{font:600 12px/1.5 var(--font-sans);margin:21px 0 7px;letter-spacing:0}
+.evidence-board .form-annotation .object-copy h4{font:400 23px/1.2 var(--font-editorial);color:#e4c38a}
+.evidence-board .object-review{display:block;font:8px/1.5 var(--font-sans);letter-spacing:.3px;color:#9d947f;margin-top:13px}
+.evidence-board .object-date{display:flex;align-items:center;gap:5px;font:10px/1.4 var(--font-sans);color:#d4b77c;margin-top:12px}
+.evidence-board .object-date.is-past-due{color:#e2ac79}
+.evidence-board .canvas-excerpt-end{display:block;font:9px/1.5 var(--font-sans);margin-top:13px;color:#8e7960}
+/* At thumbnail scale retain the real title and fixed source bounds. The full
+   document returns on selection/zoom, without rewriting stored content. */
+.evidence-board .canvas-object.is-simplified{box-shadow:none}
+.evidence-board .canvas-object.is-simplified>h3{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.evidence-board[data-render-detail=compact] .react-flow__edge-textwrapper{visibility:hidden}
+/* Map scale uses one actual-scene raster. Visibility retains measured wrapper
+   boxes/handles; display:none would invalidate geometry and camera fitting. */
+.evidence-board[data-overview-active=true] .react-flow__node,
+.evidence-board[data-overview-active=true] .react-flow__node *,
+.evidence-board[data-overview-active=true] .react-flow__edge,
+.evidence-board[data-overview-active=true] .react-flow__edge *{visibility:hidden!important;pointer-events:none!important}
+.evidence-board .board-batched-overview{position:absolute;pointer-events:auto;z-index:1;transform-origin:0 0;image-rendering:auto;cursor:grab}
+.evidence-board .form-annotation.has-height>h3{max-height:48%;min-height:25px;overflow:auto;flex-shrink:0}
+.evidence-board .form-annotation.has-height>.object-copy{flex:1;min-height:0}
+.evidence-board .form-annotation.has-height>.object-review,.evidence-board .form-annotation.has-height>.object-date{flex-shrink:0}
+.evidence-board .form-landmark.has-height .landmark-identity{min-height:0}
+.evidence-board .form-landmark.has-height .landmark-identity>h3{max-height:100%;overflow:auto}
+.evidence-board .form-landmark.has-height .landmark-context{min-height:0;max-height:40%;overflow:auto;flex-shrink:0}
+.evidence-board .form-portrait.has-height>h3{max-height:48px;overflow:auto;flex-shrink:0}
+.evidence-board .form-portrait.has-height>.portrait-context{max-height:70px;min-height:0;overflow:auto;flex-shrink:1}
+.evidence-board .form-image.has-height .fragment-caption{max-height:40px;min-height:18px;flex-shrink:0;overflow:auto}
+/* Research sheets deliberately retain the contrast of original white documents. */
+.evidence-board .form-paper,.evidence-board .form-record{padding:25px 28px 27px;background:#f2efe8;color:#292a2b;box-shadow:0 5px 15px #0003;display:flex;flex-direction:column;border-top:3px solid var(--card-accent)}
+.evidence-board .paper-label{display:flex;align-items:center;justify-content:space-between;font:8px/1.3 var(--font-sans);color:#79797b;letter-spacing:.9px;text-transform:uppercase;margin-bottom:17px;gap:15px}
+.evidence-board .paper-label>time{letter-spacing:0;text-transform:none;white-space:nowrap}
+.evidence-board .form-paper>h3,.evidence-board .form-record>h3{font:400 27px/1.05 var(--font-editorial);letter-spacing:-.55px;color:#292a2b;margin-bottom:18px}
+.evidence-board .form-paper .object-copy,.evidence-board .form-record .object-copy{font:13px/1.75 var(--font-sans);letter-spacing:-.05px;color:#505052}
+.evidence-board .form-paper .object-copy h4{color:#292a2b}
+.evidence-board .form-paper .object-review{color:#8b744f;border-top:1px solid #a9a18d45;padding-top:12px}
+.evidence-board .form-paper .object-date{color:#85613a}
+.evidence-board .form-paper.has-height>h3,.evidence-board .form-record.has-height>h3{min-height:28px;max-height:35%;overflow:auto;flex-shrink:0}
+.evidence-board .form-paper.has-height>.paper-label{flex-shrink:0}
+.evidence-board .form-paper.has-height>.object-copy,.evidence-board .form-record.has-height>.object-copy{flex:1}
+.evidence-board .has-height .object-copy,.evidence-board .has-height .fragment-text{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#a19b8e60 transparent}
+/* Only a commitment needs task furniture, and only its saved date sets urgency. */
+.evidence-board .form-commitment{padding:13px 15px;background:#303134b3;border-left:2px solid var(--card-accent);display:flex;flex-direction:column}
+.evidence-board .commitment-heading{display:flex;gap:10px;align-items:flex-start}
+.evidence-board .commitment-heading>h3{font:500 14px/1.4 var(--font-sans);letter-spacing:-.2px;color:#e4e0d7}
+.evidence-board .commitment-check{flex-shrink:0;padding-top:2px;color:var(--card-accent)}
+.evidence-board .commitment-context{font:11px/1.65 var(--font-sans);color:#aaa9a7;margin:7px 0 0 26px}
+.evidence-board .form-commitment>footer{display:flex;align-items:center;gap:8px;font:9px/1.4 var(--font-sans);color:#bba987;margin:10px 0 0 26px}
+.evidence-board .form-commitment .evidence-footer-context{flex:1;display:flex;gap:5px;align-items:center}
+.evidence-board .form-commitment footer time{display:flex;align-items:center;gap:5px}
+.evidence-board .evidence-review-cue{font-size:8px;color:#9e978c}
+.evidence-board .form-commitment.has-height .commitment-heading{max-height:45%;min-height:22px;overflow:auto;flex-shrink:0}
+.evidence-board .form-commitment.has-height .commitment-context{min-height:0;overflow:auto;flex:1}
+.evidence-board .form-commitment.has-height>footer{flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.evidence-board .canvas-object{transition:none}}

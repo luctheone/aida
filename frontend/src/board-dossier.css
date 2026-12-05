@@ -1,0 +1,141 @@
+/* A record is a reading sheet. Header, views and actions stay reachable. */
+.aida-app .inspector{
+  --dossier-paper:var(--ui-paper,#f2efe8);
+  --dossier-ink:var(--ui-paper-ink,#292a2b);
+  --dossier-muted:#77766f;
+  --dossier-rule:#d8d5cd;
+  --dossier-accent:#86642d;
+  position:relative;inset:auto;z-index:20;display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  flex:0 0 430px;width:430px;max-width:48%;min-width:0;min-height:0;height:100%;
+  overflow:hidden;border:0;border-left:1px solid #c6c3bb;
+  background:var(--dossier-paper);color:var(--dossier-ink);color-scheme:light;
+  box-shadow:-12px 0 32px #00000016;font:14px/22px var(--font-sans);
+}
+.aida-app .inspector :is(button,input,select,textarea){font-family:var(--font-sans)}
+.aida-app .inspector :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #ad7c2d;outline-offset:3px}
+.aida-app .inspector .inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:21px 26px 14px;min-height:64px;background:var(--dossier-paper)}
+.aida-app .inspector .inspector-heading>.eyebrow{display:flex;align-items:center;gap:8px;font:500 11px/18px var(--font-sans);letter-spacing:.04em;color:#77766f;text-transform:none}
+.aida-app .inspector .icon-button{display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:#7d7b73}
+.aida-app .inspector .icon-button:hover{background:#e5e1d8;color:#292a2b;border-color:#d7d2c7}
+.aida-app .inspector .inspector-tabs{display:flex;gap:23px;padding:0 26px;border-bottom:1px solid var(--dossier-rule);flex:none}
+.aida-app .inspector .inspector-tabs>button{position:relative;display:flex;align-items:center;gap:6px;min-height:43px;padding:0 0 13px;border:0;background:transparent;color:#86837b;font:400 12px/20px var(--font-sans)}
+.aida-app .inspector .inspector-tabs>button.active{color:#292a2b;font-weight:500}
+.aida-app .inspector .inspector-tabs>button.active:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#b88b43}
+.aida-app .inspector .inspector-tabs>button:hover{color:#292a2b}
+.aida-app .inspector .inspector-tabs small{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;background:#e4e0d7;border-radius:4px;font:10px/1 var(--font-sans);color:#777268}
+.aida-app .inspector .inspector-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 28px 36px;scrollbar-width:thin;scrollbar-color:#c4bfb3 transparent;scroll-padding:24px}
+.aida-app .inspector .memory-identity{display:flex;flex-direction:column;align-items:flex-start;position:relative;padding:0;margin:0;min-width:0}
+.aida-app .inspector .memory-portrait{display:grid;place-items:center;width:54px;height:54px;flex:none;margin-bottom:21px;border:1px solid #d4d0c5;border-radius:12px;color:#9b8661;background:#eae6dc;overflow:hidden}
+.aida-app .inspector .memory-identity.has-image .memory-portrait{width:110px;height:100px;padding:7px;background:#faf9f5;box-shadow:0 3px 8px #3431270a,inset 0 1px #fff}
+.aida-app .inspector .memory-identity.has-image.is-person .memory-portrait{width:108px;height:108px;padding:3px;border-radius:17px}
+.aida-app .inspector .memory-image-open{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:7px;overflow:hidden;cursor:zoom-in;background:transparent}
+.aida-app .inspector .memory-image-open>img{display:block;width:100%;height:100%;object-fit:contain;background:#faf9f5}
+.aida-app .inspector .memory-identity.is-person .memory-image-open{border-radius:12px}
+.aida-app .inspector .memory-identity.is-person .memory-image-open>img{object-fit:cover}
+.aida-app .inspector .memory-image-affordance{position:absolute;right:5px;bottom:5px;display:grid;place-items:center;width:23px;height:23px;border:1px solid #ffffff73;border-radius:5px;background:#17181bbd;color:white;opacity:0;transition:opacity 120ms}
+.aida-app .inspector .memory-image-open:is(:hover,:focus-visible) .memory-image-affordance{opacity:1}
+.aida-app .inspector .memory-initials{font:500 19px var(--font-sans);letter-spacing:-.5px;color:#7f755f}
+.aida-app .inspector .memory-identity-copy{min-width:0;width:100%}
+.aida-app .inspector .memory-identity-copy>span{display:block;font:400 11px/18px var(--font-sans);color:#8a867b;margin-bottom:8px}
+.aida-app .inspector .memory-identity h2{font:400 37px/1.05 var(--font-editorial);letter-spacing:-.4px;color:var(--dossier-ink);margin:0;overflow-wrap:anywhere}
+.aida-app .inspector[data-presentation-form=image] .memory-identity.has-image .memory-portrait{width:100%;height:186px;max-height:25dvh;border-radius:8px;padding:5px}
+.aida-app .inspector[data-presentation-form=image] .memory-image-open{border-radius:4px}
+.aida-app .inspector .memory-status-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:19px 0 24px;color:#878176;font:11px/18px var(--font-sans)}
+.aida-app .inspector .memory-status-line>span{display:inline-flex;align-items:center;gap:5px}
+.aida-app .inspector .memory-status-line>span:first-child{padding:3px 7px;border:1px solid #d5d0c3;border-radius:4px;background:#e9e4d9;color:#746447}
+.aida-app .inspector .memory-lede{font:400 14px/23px var(--font-sans);color:#4a4a45;letter-spacing:0;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.aida-app .inspector .memory-interpretation{display:flex;align-items:center;gap:5px;margin:12px 0 0;font:11px/18px var(--font-sans);color:#91836b}
+.aida-app .inspector .memory-timing-dates{display:flex;gap:25px;flex-wrap:wrap;margin-top:25px;padding:19px 0 0;border-top:1px solid var(--dossier-rule)}
+.aida-app .inspector .memory-timing-dates>span{display:flex;align-items:flex-start;gap:8px;color:#9b7b43}
+.aida-app .inspector .memory-timing-dates>span>span{font:11px/17px var(--font-sans);color:#8a8275}
+.aida-app .inspector .memory-timing-dates strong{display:block;color:#655236;font:500 13px/20px var(--font-sans);margin-top:2px}
+.aida-app .inspector .memory-evidence-date{display:flex;align-items:flex-start;gap:10px;border-top:1px dotted #c8c2b6;border-bottom:1px dotted #c8c2b6;padding:15px 0;margin-top:25px;color:#a38859}
+.aida-app .inspector .memory-evidence-date>span{font:11px/17px var(--font-sans);color:#8e867a}
+.aida-app .inspector .memory-evidence-date strong{display:block;font:400 13px/20px var(--font-sans);color:#5c574d;margin-top:3px}
+.aida-app .inspector .memory-overview section{margin-top:29px}
+.aida-app .inspector .memory-overview section h3{display:flex;align-items:center;justify-content:space-between;gap:10px;font:500 12px/20px var(--font-sans);color:#59574f;padding-bottom:8px;margin:0;border-bottom:1px solid var(--dossier-rule)}
+.aida-app .inspector .memory-overview section h3>span{font:11px var(--font-sans);color:#999184}
+.aida-app .inspector .memory-related>button,.aida-app .inspector .memory-source-trail>button{display:flex;align-items:center;gap:12px;width:100%;min-width:0;text-align:left;padding:13px 0;border:0;border-bottom:1px solid #dfdbd1;background:transparent;color:#8e7e60}
+.aida-app .inspector .memory-related>button>span:nth-child(2),.aida-app .inspector .memory-source-trail>button>span{flex:1;min-width:0}
+.aida-app .inspector .connection-avatar{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;padding:3px;border:1px solid #d4cec1;border-radius:9px;background:#faf8f1;overflow:hidden}
+.aida-app .inspector .connection-avatar.is-person{border-radius:50%;padding:2px}
+.aida-app .inspector .connection-avatar img{display:block;width:100%;height:100%;object-fit:contain;border-radius:5px}
+.aida-app .inspector .connection-avatar.is-person img{object-fit:cover;border-radius:50%}
+.aida-app .inspector .connection-avatar>span{font:11px var(--font-sans);color:#8a7755}
+.aida-app .inspector .memory-related small{display:block;font:11px/17px var(--font-sans);color:#918675;margin-bottom:3px;overflow-wrap:anywhere}
+.aida-app .inspector .memory-related strong{display:block;font:500 13px/20px var(--font-sans);color:#4a4943;overflow-wrap:anywhere}
+.aida-app .inspector .memory-related>button>svg,.aida-app .inspector .memory-source-trail>button>svg{flex:none;color:#a59a86}
+.aida-app .inspector .memory-related>button:hover strong,.aida-app .inspector .memory-source-trail>button:hover{color:#8a6225}
+.aida-app .inspector .memory-source-trail>button>span{font:13px/20px var(--font-sans);color:#59574f;overflow-wrap:anywhere}
+.aida-app .inspector .memory-source-trail small{display:block;font:10px/17px var(--font-sans);color:#9a9080;margin-top:4px}
+.aida-app .inspector .memory-source-trail .all-sources-link{justify-content:flex-start;min-height:35px;padding-top:13px;border:0;font:12px/20px var(--font-sans);color:#8b6933}
+.aida-app .inspector .memory-original-excerpts{margin-top:29px;border-top:1px dotted #c8c2b6;padding-top:15px}
+.aida-app .inspector .memory-original-excerpts>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#7b7366;font:12px/20px var(--font-sans);list-style:none;cursor:pointer}
+.aida-app .inspector .memory-original-excerpts>summary::-webkit-details-marker{display:none}
+.aida-app .inspector .memory-original-excerpts[open]>summary>svg{transform:rotate(180deg)}
+.aida-app .inspector .memory-original-excerpts p{margin:15px 0 0;font:14px/23px var(--font-sans);color:#646158;white-space:pre-wrap;overflow-wrap:anywhere}
+.aida-app .inspector .inspector-footer{display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;min-height:74px;padding:17px 23px;border-top:1px solid #d3cfc3;background:#e9e5db;z-index:1}
+.aida-app .inspector .inspector-footer>.button:last-child{margin-left:auto}
+.aida-app .inspector .button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:7px 12px;border:1px solid #c8c1b1;border-radius:7px;background:#f7f4ed;color:#5b5345;font:500 12px/19px var(--font-sans);box-shadow:0 1px 2px #4b3b1f0a,inset 0 1px #ffffffcc}
+.aida-app .inspector .button:hover{background:#fffdf8;border-color:#aaa18d;color:#292a2b}
+.aida-app .inspector .button.primary{background:#3a3934;border-color:#3a3934;color:#f7f3e8}
+.aida-app .inspector .button.primary:hover{background:#24241f;color:white}
+.aida-app .inspector button:disabled{opacity:.45;cursor:default}
+.aida-app .inspector .text-button{display:inline-flex;align-items:center;padding:8px 4px;font:12px/19px var(--font-sans);color:#83765f}
+.aida-app .inspector .inspector-footer .text-button{margin-left:auto}
+.aida-app .inspector .inspector-footer .is-pinned{color:#966822;background:#dfd3b9}
+.aida-app .inspector .inspector-footer .danger{color:#9d5d46}
+.aida-app .inspector :is(input,select,textarea){width:100%;min-width:0;padding:9px 11px;border:1px solid #d0cabc;border-radius:6px;background:#faf8f2;color:#44433d;font:13px/20px var(--font-sans);box-shadow:0 1px 2px #2b261505}
+.aida-app .inspector :is(input,textarea)::placeholder{color:#aaa397}
+.aida-app .inspector .title-input{padding:11px;font:400 31px/1.12 var(--font-editorial);letter-spacing:-.3px;margin:0 0 12px;background:#f7f4ec}
+.aida-app .inspector .field-label{display:block;font:500 11px/18px var(--font-sans);color:#898172;letter-spacing:0;text-transform:none;margin:23px 0 7px}
+.aida-app .inspector .summary-input{min-height:92px;padding:11px;font:13px/21px var(--font-sans);resize:vertical;background:#f9f4e7}
+.aida-app .inspector .context-input{min-height:220px;padding:12px;font:14px/23px var(--font-sans);resize:vertical}
+.aida-app .inspector .editor-kind{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.aida-app .inspector .editor-kind select{width:auto;max-width:70%;padding:5px 8px;font:11px/18px var(--font-sans);color:#827254;background:#e9e2d3;text-transform:none;letter-spacing:0}
+.aida-app .inspector .editor-row{display:flex;align-items:flex-start;gap:13px;margin-top:20px}
+.aida-app .inspector .editor-row>label{flex:1;min-width:0;color:#898172;font:11px/18px var(--font-sans)}
+.aida-app .inspector .editor-row :is(input,select){min-height:38px;margin-top:6px}
+.aida-app .inspector .editor-image{position:relative;margin:10px 0 20px;border:1px solid #d7d0c3;border-radius:7px;padding:5px;background:#fffdf8}
+.aida-app .inspector .editor-image>img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:3px}
+.aida-app .inspector .editor-image>button{position:absolute;top:8px;right:8px;background:#faf8f1e6}
+.aida-app .inspector .colors{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.aida-app .inspector .colors>button{display:grid;place-items:center;width:23px;height:23px;flex:none;border:3px solid var(--dossier-paper);border-radius:50%;outline:1px solid transparent;color:#3d3524;padding:0}
+.aida-app .inspector .colors>button.active{outline-color:#99825b}
+.aida-app .inspector .attach-label{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:#887c66;font:11px/20px var(--font-sans);cursor:pointer}
+.aida-app .inspector .attach-label input{display:none}
+.aida-app .inspector .inspector-note{display:flex;align-items:flex-start;gap:7px;font:11px/18px var(--font-sans);color:#999080;margin-top:25px}
+.aida-app .inspector .inspector-note svg{flex:none;margin-top:2px}
+.aida-app .inspector .muted{color:#948b7b;font:11px/18px var(--font-sans)}
+.aida-app .inspector .node-source-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 7px}
+.aida-app .inspector .node-source-heading h3{font:400 28px/32px var(--font-editorial);color:#45433c;margin:0}
+.aida-app .inspector .node-source-heading>.button{font-size:11px;min-height:32px;padding:6px 9px;flex:none}
+.aida-app .inspector :is(.node-source-note,.node-source-empty){font:12px/20px var(--font-sans);color:#928877;margin:0 0 22px}
+.aida-app .inspector .node-source-search{display:flex;align-items:center;gap:8px;border:1px solid #d0cabc;border-radius:6px;background:#faf8f2;color:#9a8e78;padding:0 10px;margin-bottom:16px}
+.aida-app .inspector .node-source-search>input{height:36px;border:0;background:transparent;box-shadow:none;padding:0;font-size:12px}
+.aida-app .inspector .node-source-selection-head{display:flex;justify-content:space-between;gap:10px;font:10px/18px var(--font-sans);color:#9c9281;margin:0 0 9px}
+.aida-app .inspector :is(.node-source-record,.node-source-check){display:flex;align-items:flex-start;gap:11px;width:100%;padding:17px 0;border:0;border-bottom:1px solid var(--dossier-rule);background:transparent;text-align:left;color:#96845f}
+.aida-app .inspector .node-source-record>span,.aida-app .inspector .node-source-check>label{flex:1;min-width:0}
+.aida-app .inspector :is(.node-source-record,.node-source-check) strong{display:block;font:500 13px/20px var(--font-sans);color:#555147;overflow-wrap:anywhere}
+.aida-app .inspector :is(.node-source-record,.node-source-check) small{display:block;font:10px/18px var(--font-sans);color:#a0927d;margin-top:5px}
+.aida-app .inspector .node-source-record>svg{flex:none;margin-top:2px}
+.aida-app .inspector .node-source-check>label{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+.aida-app .inspector .node-source-check input[type=checkbox]{width:14px;height:14px;flex:none;padding:0;margin:3px 0 0;accent-color:#a77b37;box-shadow:none}
+.aida-app .inspector .revision-record{border:0;border-bottom:1px solid var(--dossier-rule);border-radius:0;background:transparent;margin:0;padding:18px 0}
+.aida-app .inspector .revision-record>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;font:12px/20px var(--font-sans);color:#8e713f;cursor:pointer}
+.aida-app .inspector .revision-record time{font:10px/18px var(--font-sans);color:#a2947e;white-space:nowrap}
+.aida-app .inspector .revision-record>strong{display:block;margin:16px 0 7px;font:500 14px/21px var(--font-sans);color:#535047}
+.aida-app .inspector .revision-record p{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/22px var(--font-sans);color:#79705f;margin:8px 0}
+.aida-app .inspector :is(.revision-context,.revision-editor){display:block;font:10px/17px var(--font-sans);color:#a49680;margin-top:6px}
+.aida-app .inspector .revision-notes{font:12px/20px var(--font-sans);color:#8c7f67}
+.aida-app .inspector .history-item{position:relative;border-left:1px solid #d4c8b3;padding:0 0 25px 17px;margin-top:21px}
+.aida-app .inspector .history-dot{position:absolute;top:5px;left:-3px;width:5px;height:5px;border-radius:50%;background:#b38c4b}
+.aida-app .inspector .history-item strong{display:block;font:500 12px/20px var(--font-sans);color:#746650}
+.aida-app .inspector .history-item time{display:block;font:10px/18px var(--font-sans);color:#a4947b;margin-top:5px}
+.aida-app .inspector .inspector-body>h3{font:400 30px/35px var(--font-editorial);margin:0 0 9px;color:#45433c}
+.aida-app .inspector .form-error{font:12px/20px var(--font-sans);color:#945c40;background:#9d5d4510;border:1px solid #aa6b4a33;padding:10px 12px;border-radius:5px}
+@media(max-width:1000px){.aida-app .inspector{flex-basis:390px;width:390px;max-width:50%}.aida-app .inspector .inspector-body{padding:24px}.aida-app .inspector .memory-identity h2{font-size:34px}}
+@media(max-width:720px){.aida-app .inspector{position:absolute;inset:0 0 0 auto;width:min(430px,100%);max-width:100%;height:100%;flex:none;box-shadow:-20px 0 50px #0006}.aida-app .inspector .inspector-heading{padding:16px 23px 10px;min-height:55px}.aida-app .inspector .inspector-tabs{padding-inline:24px}.aida-app .inspector .inspector-body{padding:24px 25px 32px}.aida-app .inspector .inspector-footer{padding:13px 20px;min-height:65px}}
+@media(max-width:440px){.aida-app .inspector{width:100%;border-left:0}.aida-app .inspector .inspector-body{padding-inline:23px}.aida-app .inspector .memory-identity h2{font-size:34px}.aida-app .inspector .memory-identity.has-image .memory-portrait{margin-bottom:19px}}
+@media(prefers-reduced-motion:reduce){.aida-app .inspector *{transition:none!important}}

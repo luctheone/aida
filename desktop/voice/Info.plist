@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>lol.mycroft.aida.speech</string>
+<key>CFBundleName</key><string>AIDA Speech</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>AIDA transcribes the speech you choose to record using on-device recognition. Audio is not sent to a cloud service.</string>
+</dict></plist>

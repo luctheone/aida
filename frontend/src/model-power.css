@@ -1,0 +1,100 @@
+.model-power{margin:0 0 16px;padding:13px 12px 11px;border:1px solid #ffffff07;border-radius:13px;background:linear-gradient(145deg,#202121,#1b1c1c);box-shadow:inset 1px 2px 5px #0005,0 1px #ffffff05;font-family:'Instrument Sans',sans-serif}
+.model-power-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.model-power-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid #ffffff05;border-radius:50%;background:linear-gradient(145deg,#2d2e2e,#202121);box-shadow:inset 0 1px #ffffff07,2px 3px 5px #0006;color:#aaa597}
+.model-power-heading>div{flex:1;min-width:0}.model-power strong{display:block;font-weight:500;font-size:11px;color:#ded8cb}.model-power small{display:block;margin-top:5px;font-size:9px;color:#979487;line-height:1.4}
+.model-power-switch{position:relative;display:block;flex:none;width:32px;height:19px;border:1px solid #ffffff0b;border-radius:20px;padding:2px;background:#121414;box-shadow:inset 1px 2px 4px #0009,0 1px #ffffff05;cursor:pointer}
+.model-power-switch>i{display:block;width:13px;height:13px;border-radius:50%;background:linear-gradient(145deg,#8b897e,#595c54);box-shadow:inset 0 1px #ffffff20,0 1px 3px #0008;transition:transform .18s,background .18s}
+.model-power.is-on .model-power-switch{background:#80663a;border-color:#b9985966}.model-power.is-on .model-power-switch>i{transform:translateX(13px);background:linear-gradient(145deg,#eadcba,#c4aa79)}
+.model-power-switch:disabled{opacity:.45;cursor:default}.model-power-switch:focus-visible{outline:1px solid #d4b17a;outline-offset:4px}
+.model-power>p{font-size:9px;line-height:1.65;color:#8f8c80;margin:10px 0 0}.model-power .model-power-notice{color:#b3a58b}.model-power .model-power-error{color:#d8a895}
+.chat-models>.model-power{background:linear-gradient(145deg,#41311f,#30251c);border-color:#cbaa6e13;flex-shrink:0}.chat-models .model-power strong{color:#ead7b8}.chat-models .model-power small,.chat-models .model-power>p{color:#b69b78}
+.chat-models .model-power-icon{background:linear-gradient(145deg,#4e3a25,#352a20);color:#d1b180}
+.chat-models .models-standby{padding:8px 0;font-size:10px;line-height:1.7;color:#b59a77}
+.chat-models-off{display:flex;flex-direction:column;gap:4px;text-align:left;margin:8px 0;padding:10px 11px;border:1px solid #d6ac6820;border-radius:10px;background:#b18a4b09;color:#d6bb94;font-size:10px;line-height:1.5;cursor:pointer}.chat-models-off>span{font-size:9px;color:#ae906d}
+@media(prefers-reduced-motion:reduce){.model-power-switch>i{transition:none}}
+.responder-heading{margin:14px 0 0;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#8f8c80}
+.responder-roster{display:flex;flex-direction:column;gap:2px;margin:7px 0 0}
+.responder-group{display:flex;flex-direction:column;gap:1px;min-width:0}
+.responder-group+.responder-group{margin-top:9px}
+.responder-group>h4{display:flex;align-items:center;gap:7px;margin:0 0 3px;font-size:8px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#7f7c72}
+.responder-group>h4>i{flex:1;height:1px;background:linear-gradient(90deg,#ffffff12,transparent)}
+.responder-group.is-metered>h4{color:#9b8a6c}
+/* A bridge is machinery on this Mac, not another vendor, so it reads cool rather than warm. */
+.responder-group.is-bridge>h4{color:#8b9296}
+.responder-row{display:flex;flex-direction:column;min-width:0}
+.responder-row>button{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border:1px solid transparent;border-radius:9px;background:transparent;cursor:pointer;transition:background .16s,border-color .16s}
+.responder-row>button:hover:not(:disabled){background:#ffffff05}
+.responder-row.is-selected>button{border-color:#c8a4683a;background:linear-gradient(145deg,#2b2219,#1d1a17)}
+.responder-mark{position:relative;width:11px;height:11px;border:1px solid #ffffff24;border-radius:50%;background:#101111;box-shadow:inset 0 1px 2px #0008}
+.responder-row.is-selected .responder-mark{border-color:#d3ac6e;background:radial-gradient(circle at 35% 30%,#f0d9a8,#b98f4f)}
+.responder-name{min-width:0}
+.responder-name strong{display:block;font-size:10px;font-weight:500;color:#ded8cb}
+.responder-name small{display:block;margin-top:2px;font-size:9px;line-height:1.45;color:#8f8c80;overflow-wrap:anywhere}
+.responder-state{flex:none;padding:2px 6px;border:1px solid #ffffff10;border-radius:20px;font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:#9b968a}
+.responder-state.is-ok{border-color:#7f9c7a44;color:#a8c39c}
+.responder-state.is-warn{border-color:#c98f6a3a;color:#d9a98f}
+.responder-state.is-wait{border-color:#c8a4682e;color:#c0a97f}
+.responder-row>button:disabled{opacity:.5;cursor:default}
+.responder-row>button:focus-visible,.responder-add:focus-visible{outline:1px solid #d4b17a;outline-offset:3px}
+.responder-detail{margin:0 8px 4px 22px;padding:8px 9px;border-left:1px solid #ffffff10;display:flex;flex-direction:column;gap:6px}
+.responder-detail>p{margin:0;font-size:9px;line-height:1.5;color:#8f8c80;overflow-wrap:anywhere}
+.responder-disclosure{color:#c9a888!important}
+.responder-key,.responder-model{display:flex;align-items:center;gap:6px;color:#8f8c80}
+.responder-key>svg,.responder-detail-actions>button>svg{flex:none}
+.responder-key>span,.responder-key>input,.responder-model>input{flex:1;min-width:0}
+.responder-key>span{font-size:9px;color:#9b968a}
+.responder-detail input{font:inherit;font-size:9px;padding:5px 7px;border:1px solid #ffffff12;border-radius:7px;background:#101111;box-shadow:inset 1px 1px 3px #0007;color:#ded8cb}
+.responder-detail input:focus-visible{outline:1px solid #d4b17a;outline-offset:1px}
+.responder-detail input::placeholder{color:#6f6c64}
+.responder-detail button,.responder-add{font:inherit;font-size:9px;padding:4px 7px;border:1px solid #ffffff14;border-radius:7px;background:linear-gradient(145deg,#262727,#1c1d1d);color:#c8c2b4;cursor:pointer}
+.responder-detail button:hover,.responder-add:hover{border-color:#c8a46855;color:#ecd8b2}
+.responder-detail-actions{display:flex;gap:6px}
+.responder-detail-actions>button{display:inline-flex;align-items:center;gap:4px}
+.responder-detail .is-danger{color:#c9917f;border-color:#c9917f33}
+.responder-flags{display:flex;flex-direction:column;gap:7px}
+.responder-flags label{display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.responder-flags input{flex:none;width:12px;height:12px;margin:2px 0 0;accent-color:#c8a468}
+.responder-flags strong{display:block;font-size:9px;font-weight:500;color:#c8c2b4}
+.responder-flags small{display:block;margin-top:1px;font-size:9px;line-height:1.5;color:#8b887c;overflow-wrap:anywhere}
+.responder-flags label:has(input:disabled){cursor:default;opacity:.62}
+.chat-models .responder-flags strong{color:#e6d3b3}
+.chat-models .responder-flags small{color:#b69b78}
+.responder-add{display:flex;align-items:center;gap:6px;margin:2px 8px 4px 22px;padding:6px 8px;text-align:left;background:transparent;border-style:dashed}
+.responder-add>span{font-size:10px;color:#c8c2b4}
+.responder-add>small{flex:1;min-width:0;font-size:9px;color:#7f7c72}
+.responder-empty{margin:4px 0 0;font-size:9px;color:#7f7c72}
+.responder-protected em{display:block;margin-top:4px;font-size:9px;font-style:normal;color:#8b887c}
+.responder-protected em::before{content:'Recall · ';color:#7d7a70}
+.chat-models .responder-heading,.chat-models .responder-protected em{color:#b69b78}
+.responder-protected{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 10px;border:1px solid #ffffff08;border-radius:10px;background:#141514;cursor:pointer}
+.responder-protected input{flex:none;width:13px;height:13px;margin:2px 0 0;accent-color:#c8a468}
+.responder-protected.is-hosted{border-color:#c8a4683a;background:#2a2118}
+.responder-status{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline;margin:10px 0 0;padding:9px 10px;border:1px solid #ffffff08;border-radius:10px;background:#141514}
+.responder-status>strong{font-size:10px;color:#ded8cb}
+.responder-status>span{font-size:9px;color:#a8a396}
+.responder-status>small{grid-column:1/-1;font-size:9px;color:#8f8c80}
+.responder-status .responder-note,.responder-status .responder-warning{grid-column:1/-1;margin:2px 0 0;font-size:9px;line-height:1.5}
+.responder-status .responder-note{color:#8b887c}
+.responder-status .responder-warning{color:#d8a895}
+.chat-models .responder-detail,.chat-models .responder-add{border-color:#cbaa6e1a}
+.chat-models .responder-protected,.chat-models .responder-status{background:#241b13;border-color:#cbaa6e1a}
+.chat-models .responder-row>button:hover:not(:disabled){background:#ffffff07}
+.chat-models .responder-name small,.chat-models .responder-detail>p,.chat-models .responder-add>small{color:#b69b78}
+.chat-models .responder-row.is-selected>button{background:linear-gradient(145deg,#41311f,#2a2118);border-color:#cbaa6e3d}
+.chat-models .responder-status>strong,.chat-models .responder-row.is-selected strong{color:#f0dcbc}
+.chat-models .responder-status>span,.chat-models .responder-status>small,.chat-models .responder-status .responder-note{color:#b69b78}
+.model-usage{margin:12px 0 0;padding:9px 10px;border:1px solid #ffffff08;border-radius:10px;background:#141514}
+.model-usage h3{margin:0;font-size:10px;font-weight:500;color:#ded8cb}
+.model-usage dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:7px 0 0}
+.model-usage dt{font-size:9px;color:#8f8c80}
+.model-usage dd{margin:0;font-size:9px;color:#c8c2b4;text-align:right;font-variant-numeric:tabular-nums}
+.model-usage p{margin:7px 0 0;font-size:9px;line-height:1.5;color:#8b887c}
+.chat-models .model-usage{background:#241b13;border-color:#cbaa6e1a}
+.chat-models .model-usage h3{color:#f0dcbc}
+.chat-models .model-usage dt,.chat-models .model-usage p{color:#b69b78}
+.chat-models .model-usage dd{color:#e4cfa9}
+/* Bridge counts are machine readings, not vendor money, so the panel stays graphite. */
+.chat-models .model-usage.is-bridge{background:#1b1d1f;border-color:#ffffff10}
+.chat-models .model-usage.is-bridge h3{color:#dfe3e6}
+.chat-models .model-usage.is-bridge dt,.chat-models .model-usage.is-bridge p{color:#99a1a6}
+.chat-models .model-usage.is-bridge dd{color:#cfd5d8}

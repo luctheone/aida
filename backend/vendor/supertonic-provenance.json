@@ -1,0 +1,10 @@
+{
+  "source": "supertone-oss-archive/supertonic",
+  "revision": "1e9799e964ea4c0dad7cde993b65c3c813a7b373",
+  "upstream_path": "py/helper.py",
+  "sha256": "b14b1da8a018aa4db6ca8cbb927c32590bfc889b49116ea344c56e8351d94279",
+  "modified": false,
+  "license": "MIT",
+  "model_license": "BigScience Open RAIL-M",
+  "purpose": "Local CPU speech adapter; no network or file-write calls in vendored inference helper"
+}

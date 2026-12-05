@@ -1,0 +1,149 @@
+/* The same charcoal instrument continues through every reading surface.
+   These rules theme chrome only; source images and saved content stay intact. */
+.aida-shell.is-unified {
+  --reading-paper:#232323;
+  --reading-paper-raised:#2b2b2a;
+  --reading-ink:#dedbd3;
+  --reading-secondary:#bbb6aa;
+  --reading-muted:#928c7f;
+  --reading-rule:#ffffff0c;
+  --reading-accent:#d3b184;
+}
+
+/* Original-source library and in-source navigation. */
+.aida-shell.is-unified .source-directory {
+  background:#1d1d1d;border-color:var(--reading-rule);padding:19px 12px;
+  overflow-x:hidden;scrollbar-color:#53514a transparent;
+}
+.aida-shell.is-unified .source-directory>button {
+  border-radius:11px;color:#bcb8ae;border-color:transparent;
+  transition:background 160ms,color 160ms,box-shadow 160ms;
+}
+.aida-shell.is-unified .source-directory>button:hover {background:#292929;color:#eeebe3}
+.aida-shell.is-unified .source-directory>button.active {
+  background:linear-gradient(135deg,#3c362c,#2b2823);color:#e7d4b2;
+  border-color:#ffffff08;box-shadow:inset 0 1px #ffffff08,0 2px 5px #0003;
+}
+.aida-shell.is-unified .source-directory :is(small,.source-directory-caption) {color:#888277}
+.aida-shell.is-unified .source-directory>button.active small {color:#baa483}
+.aida-shell.is-unified :is(.source-directory-search,.figma-archive-search>label) {
+  background:#191919;border-color:#ffffff09;border-radius:11px;color:#9a9283;
+  box-shadow:inset 2px 3px 6px #0004;
+}
+.aida-shell.is-unified :is(.source-directory-search,.figma-archive-search>label)>input {
+  border:0;background:transparent;box-shadow:none;color:#ded8cb;
+}
+.aida-shell.is-unified .source-reading {
+  --reader-pad:clamp(20px,2.5vw,32px);
+  padding:var(--reader-pad);background:var(--reading-paper);color:var(--reading-ink);
+  color-scheme:dark;overflow-x:hidden;scrollbar-color:#60594b transparent;
+}
+.aida-shell.is-unified .source-reading>h2 {
+  font:500 25px/1.25 'Instrument Sans',sans-serif;letter-spacing:-.55px;
+  color:#ebe5d9;margin:12px 0 11px;
+}
+.aida-shell.is-unified .source-reading>:is(.eyebrow,.muted) {color:#a29887}
+.aida-shell.is-unified .record-tools {
+  top:calc(var(--reader-pad,28px) * -1);background:var(--reading-paper);
+  border-color:var(--reading-rule);padding-top:12px;
+}
+.aida-shell.is-unified .record-tools input {
+  border:1px solid #ffffff0a;background:#1b1b1b;border-radius:10px;
+  color:#dfd8cb;box-shadow:inset 1px 2px 5px #0004;
+}
+.aida-shell.is-unified :is(.record-tools>span,.message-page-controls,.original-message time,.original-message>footer) {color:#8c8577}
+.aida-shell.is-unified .message-page-controls>button {color:#c9ae85}
+.aida-shell.is-unified .message-page-controls>button:disabled {color:#5e5a52}
+.aida-shell.is-unified :is(.record-reading>pre,.original-message>div,.original-message details>div) {
+  color:#cdc7ba;font:400 13px/1.85 'Instrument Sans',sans-serif;
+}
+.aida-shell.is-unified .original-message {border-color:var(--reading-rule)}
+.aida-shell.is-unified .original-message>header>span {color:#aba393}
+.aida-shell.is-unified .original-message.from-user>header>span {color:#d1b180}
+.aida-shell.is-unified .original-message>header>small {color:#ddbf92;background:#d3a55d14;border-radius:6px}
+.aida-shell.is-unified .original-message.is-cited {border-left-color:#c9a76e}
+.aida-shell.is-unified .original-message details>summary {color:#c0aa88}
+.aida-shell.is-unified .source-reading .empty {color:#a59b89}
+.aida-shell.is-unified .source-reading .empty>h3 {font:400 23px/1.35 'Instrument Sans',sans-serif;color:#d1c7b5}
+.aida-shell.is-unified .source-reading .empty>p {color:#958d7e}
+.aida-shell.is-unified .source-compact-switcher {background:#222222;border-color:#ffffff0b}
+.aida-shell.is-unified .source-compact-switcher select {background:#191919;border-color:#ffffff0b;color:#dbd4c7;border-radius:10px}
+
+/* Recall, import, settings and recorded-activity utilities. */
+.aida-shell.is-unified :is(.recall-scroll,.form-body,.settings-options,.audit-table) {overflow-x:hidden;scrollbar-color:#53514a transparent}
+.aida-shell.is-unified .recall-scroll>button {border-radius:13px}
+.aida-shell.is-unified .recall-scroll>button:is(:hover,[aria-selected=true],:focus-visible) {background:#302e29;border-color:#a78b5b26}
+.aida-shell.is-unified .recall-mark {background:linear-gradient(145deg,#32312e,#242321);border-color:#ffffff09;border-radius:11px;color:#c0a67f;box-shadow:1px 3px 6px #0004,inset 0 1px #ffffff06}
+.aida-shell.is-unified .recall-mark.is-person {border-radius:50%}
+.aida-shell.is-unified .recall-copy strong {font-size:13px;font-weight:400;color:#e3ded3}
+.aida-shell.is-unified .recall-meta {color:#a29989}
+.aida-shell.is-unified .recall-copy .recall-excerpt {color:#afa797}
+.aida-shell.is-unified .recall-results mark {color:#e6c18b;background:#d8b77d17}
+.aida-shell.is-unified :is(.recall-section,.recall-results>footer,.recall-empty,.recall-empty small) {color:#958d7d}
+.aida-shell.is-unified .file-drop {background:#191919;border-color:#77706455;border-radius:15px;box-shadow:inset 2px 3px 8px #0003}
+.aida-shell.is-unified .file-drop:hover {background:#24221e;border-color:#b59c7277}
+.aida-shell.is-unified .settings-options>button {border-radius:10px;padding-inline:10px;margin-inline:-10px;width:calc(100% + 20px)}
+.aida-shell.is-unified .settings-options>button:hover {background:#ffffff04}
+.aida-shell.is-unified .settings-options small {color:#9a9282}
+.aida-shell.is-unified :is(.modal-footer,.audit-verification) {background:#1d1d1d;border-color:#ffffff0a;color:#b4aa97}
+.aida-shell.is-unified .audit-summary {border-color:#ffffff09;color:#b7ad9b}
+.aida-shell.is-unified .audit-summary .tag {color:#cfb287;border-color:#b596662b;background:#b5966610;border-radius:7px}
+.aida-shell.is-unified .audit-table>div:not(.empty) {border-color:#ffffff09}
+.aida-shell.is-unified .audit-table strong {font-size:12px;font-weight:400;color:#d9d1c1}
+.aida-shell.is-unified .audit-table :is(time,code,.audit-num) {color:#8e8574}
+.aida-shell.is-unified .brief-blocks section>button {background:#1c1c1c;border-color:#ffffff08;border-radius:15px;box-shadow:inset 0 1px #ffffff04}
+.aida-shell.is-unified .brief-blocks section>button:hover {background:#2c2923;border-color:#a58b5e30}
+
+/* The record dossier belongs to the amber sheet, including edit/history views. */
+.aida-shell.is-unified .desk-dossier>.inspector {
+  --dossier-paper:transparent;--dossier-ink:#e7d3b7;--dossier-muted:#bda181;
+  --dossier-rule:#ffffff0d;--dossier-accent:#d4b17c;
+  color-scheme:dark;font-family:'Instrument Sans',sans-serif;
+}
+.aida-shell.is-unified .desk-dossier .inspector :is(.inspector-heading,.inspector-body) {background:transparent}
+.aida-shell.is-unified .desk-dossier .inspector :is(.inspector-heading>.eyebrow,.memory-identity-copy>span,.memory-interpretation,.memory-status-line,.field-label,.editor-row>label,.attach-label,.inspector-note,.muted) {color:#bfa584}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-identity h2,.title-input) {font:500 22px/1.3 'Instrument Sans',sans-serif;color:#f0dec4;letter-spacing:-.4px}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-lede,.memory-original-excerpts p,.revision-record p,.record-reading>pre) {color:#e1c9a9;font:400 12px/1.85 'Instrument Sans',sans-serif}
+.aida-shell.is-unified .desk-dossier .inspector :is(.inspector-tabs>button,.memory-status-line>span,.memory-timing-dates>span>span,.memory-evidence-date>span,.memory-related small,.memory-source-trail small,.node-source-selection-head,.node-source-note,.node-source-empty,.node-source-record small,.node-source-check small,.revision-context,.revision-editor,.revision-record time,.history-item time) {color:#b79b79}
+.aida-shell.is-unified .desk-dossier .inspector :is(.inspector-tabs>button.active,.memory-timing-dates strong,.memory-evidence-date strong,.memory-related strong,.memory-source-trail>button>span,.node-source-record strong,.node-source-check strong,.revision-record>strong,.history-item strong) {color:#e6ceb0}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-overview section h3,.node-source-heading h3,.inspector-body>h3) {font:500 12px/1.5 'Instrument Sans',sans-serif;color:#d6b68d;letter-spacing:0}
+.aida-shell.is-unified .desk-dossier .inspector .inspector-tabs small {background:#1d140b55;color:#cdb08a;border-radius:6px}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-status-line>span:first-child,.memory-identity:not(.has-image) .memory-portrait) {background:#241a1255;border-color:#f0cc9a15;color:#dec19a}
+.aida-shell.is-unified .desk-dossier .inspector .memory-initials {color:#dec19a}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-original-excerpts,.memory-related>button,.memory-source-trail>button,.memory-evidence-date,.history-item) {border-color:#ffffff0e}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-original-excerpts>summary,.revision-record>summary,.revision-notes,.all-sources-link) {color:#d0ad7c}
+.aida-shell.is-unified .desk-dossier .inspector :is(.memory-related>button:hover strong,.memory-source-trail>button:hover) {color:#f2debe}
+.aida-shell.is-unified .desk-dossier .inspector :is(input:not([type=checkbox]),textarea,select,.node-source-search,.editor-kind select) {background:#251b14;border-color:#b9905d3d;border-radius:10px;color:#e6d1b3;box-shadow:inset 1px 2px 4px #0003;font-family:'Instrument Sans',sans-serif}
+.aida-shell.is-unified .desk-dossier .inspector .node-source-search>input {border:0;background:transparent;box-shadow:none;border-radius:0}
+.aida-shell.is-unified .desk-dossier .inspector .editor-image {background:#291d13;border-color:#ffffff13;border-radius:12px}
+.aida-shell.is-unified .desk-dossier .inspector .icon-button {color:#b69b78;border-radius:50%}
+.aida-shell.is-unified .desk-dossier .inspector .icon-button:hover {background:#ffffff09;border-color:#ffffff0b;color:#e9cda5}
+.aida-shell.is-unified .desk-dossier .inspector .button {border-radius:11px;background:linear-gradient(145deg,#664b31,#4c3421);border-color:#dab27b24;color:#e4c9a4;box-shadow:1px 3px 5px #24140a33,inset 0 1px #ffffff08}
+.aida-shell.is-unified .desk-dossier .inspector .button.primary {background:linear-gradient(145deg,#ebd4b5,#d8b98c);color:#3c2a17;border-color:#f1dbba66}
+.aida-shell.is-unified .desk-dossier .inspector .form-error {color:#f2b99e;background:#63291e2b;border-color:#efad7e22;border-radius:9px}
+
+/* Source-object archive: neutral chrome, original images and text preserved. */
+.aida-shell.is-unified .figma-archive-reading {--archive-rule:#ffffff0c;--archive-muted:#928978;--archive-accent:#c7a779;color:#d4ccbe}
+.aida-shell.is-unified .figma-archive-reading :is(.figma-archive-dates dd,.figma-object-body,.figma-object-no-text>p) {color:#cfc6b6}
+.aida-shell.is-unified .figma-archive-reading :is(.figma-archive-object h3,.figma-archive-empty h3) {font:500 23px/1.3 'Instrument Sans',sans-serif;color:#e0d6c4;letter-spacing:-.4px}
+.aida-shell.is-unified .figma-archive-index {scrollbar-color:#5d5548 transparent}
+.aida-shell.is-unified .figma-archive-index>button {color:#b7ad9a;border-color:#ffffff09;border-radius:9px}
+.aida-shell.is-unified .figma-archive-index>button:hover {background:#ffffff05;color:#e0d4bd}
+.aida-shell.is-unified .figma-archive-index>button[aria-current=true] {background:#cba26613;color:#ddbf93}
+.aida-shell.is-unified .figma-archive-reading :is(.figma-archive-index>button>small,.figma-object-position,.figma-object-method,.figma-object-no-text>span,.figma-archive-object>footer,.figma-archive-object>footer code) {color:#9f927d}
+.aida-shell.is-unified .figma-object-position button {background:#292721;border-color:#ffffff0c;color:#c8aa7a;border-radius:9px;box-shadow:1px 3px 5px #0003}
+.aida-shell.is-unified .figma-object-method>span:first-child {background:#bda2720d;border-color:#c7aa7324;color:#bea279;border-radius:6px}
+
+/* ImageSheet is portalled to body, so its scope follows the unified app's presence. */
+body:has(.aida-shell.is-unified) .aida-image-backdrop {background:#090909e8;backdrop-filter:blur(9px)}
+body:has(.aida-shell.is-unified) .aida-image-sheet {background:#1d1d1d;border-color:#ffffff0c;border-radius:24px;box-shadow:0 28px 100px #0009}
+body:has(.aida-shell.is-unified) .aida-image-sheet>header {background:#242424;border-color:#ffffff09}
+body:has(.aida-shell.is-unified) .aida-image-sheet h2 {font:400 13px/1.5 'Instrument Sans',sans-serif;color:#ddd4c3}
+body:has(.aida-shell.is-unified) .aida-image-sheet :is(.image-sheet-viewport,.image-sheet-stage) {background:#191919;scrollbar-color:#5b5548 #191919}
+body:has(.aida-shell.is-unified) .image-sheet-controls>button {border-radius:11px;background:linear-gradient(145deg,#30302e,#232321);border-color:#ffffff06;color:#b7ac98;box-shadow:1px 3px 5px #0003,inset 0 1px #ffffff07}
+body:has(.aida-shell.is-unified) .image-sheet-controls>button:hover {background:#37342e;border-color:#c5a87522;color:#e2c391}
+body:has(.aida-shell.is-unified) .image-sheet-controls>button:last-child {border-left:1px solid #ffffff08;border-radius:11px;padding-left:10px}
+
+@media(prefers-reduced-motion:reduce){
+  .aida-shell.is-unified .source-directory>button {transition:none}
+}
