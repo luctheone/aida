@@ -196,7 +196,7 @@ function UsageSheet({plan,usage,error,onAddAccount,onRefresh,busy,deployed=false
         <small>{state.signedIn?`ChatGPT ${state.plan||'plan'} · ${state.accountTitle}`:state.line}</small></header>
       {state.signedIn
         ?<><PlanMeters plan={plan}/>{credits&&<p className="plan-note">{credits}</p>}</>
-        :<><p className="plan-note">Nothing is billed until a Codex row signs into its own AIDA home. Your own plan allowance stays where it is.</p>
+        :<><p className="plan-note">{deployed?'This deployment ships no plan account, so nothing here can be billed to one.':'Nothing is billed until a Codex row signs into its own AIDA home. Your own plan allowance stays where it is.'}</p>
           {onAddAccount&&<button type="button" className="sheet-action" onClick={onAddAccount}><Users size={14}/><span>Add account</span></button>}</>}
     </section>
     <div className="profile-sep" role="separator"/>
@@ -815,7 +815,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
               apiClient={apiClient} selected={model} onSelect={name=>onModelChange?.({model:name,responder:responderPreferred,inventory:readInventory})}
               onInventory={value=>{setInventoryLocal(value);onModelChange?.({model,responder:responderPreferred,inventory:value})}}
               onLoading={()=>{}} onActivity={()=>{}} demo={demo}/>}
-            {sheet==='usage'&&<UsageSheet plan={plan} usage={accounts.usage} error={accounts.error} busy={planBusy}
+            {sheet==='usage'&&<UsageSheet deployed={deployed} plan={plan} usage={accounts.usage} error={accounts.error} busy={planBusy}
               onAddAccount={deployed?null:openAddAccount} onRefresh={()=>void readPlan(true)}/>}
             {sheet==='account'&&<AccountSheet plan={plan} onAdd={deployed?null:()=>setSheet('add')} onManage={()=>setSheet('models')}/>}
             {sheet==='add'&&<AddAccountSheet deployed={deployed} power={modelPower} codex={codex} demo={demo}

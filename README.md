@@ -8,6 +8,13 @@ React interface. It runs on a Mac as a native app, and the same code runs hosted
 demonstration workspace. Neither mode phones home: an answer only leaves when a
 responder is configured, and the vault never leaves the machine it is stored on.
 
+A hosted instance of this code runs at
+`https://aida-3jvpjn2qna-as.a.run.app`, serving the built-in synthetic workspace. That is
+the one host its revision answers: Cloud Run's second name for the same service comes back
+as `Only a configured dashboard host is allowed`, which is the point of the gate. The
+passphrase is not in this repository — `deploy/deploy.sh` writes the one its own deployment
+uses into `.local/demo-access.txt`, which is git-ignored.
+
 ## What is here
 
 ```
