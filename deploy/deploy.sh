@@ -31,6 +31,7 @@ if [[ $APPLY -eq 0 ]]; then
   print -r -- "  env       AIDA_PUBLIC_HOST from the service URL, set on the revision that serves"
   print -r -- "  secrets   aida-demo-passphrase (generated here) and aida-vendor-key (only if exported)"
   print -r -- "  keys stay in Secret Manager; they are never written to this repository or to a log"
+  print -r -- "  iam       secretAccessor on the revision's service account, per secret only"
   print -r -- "  checks    live 200 on /api/status, 403 on a foreign Host, refused vault create"
   print -r -- "run with --apply to build and deploy"
   exit 0
@@ -52,6 +53,7 @@ fi
 # Secret Manager before anything references a secret: a revision cannot start against a
 # secret version that does not exist yet.
 SECRETS="AIDA_DEMO_PASSPHRASE=aida-demo-passphrase:latest"
+SECRET_NAMES=(aida-demo-passphrase)
 PROMPT_TMP=$(mktemp)
 sed -n 's/^passphrase: //p' "$ACCESS" | tr -d '\n' > "$PROMPT_TMP"
 if gcloud secrets describe aida-demo-passphrase --project "$PROJECT" --quiet >/dev/null 2>&1; then
@@ -73,6 +75,7 @@ if [[ -n "${AIDA_VENDOR_KEY:-}" ]]; then
   fi
   rm -f "$KEY_TMP"
   SECRETS="$SECRETS,AIDA_VENDOR_KEY=aida-vendor-key:latest"
+  SECRET_NAMES+=(aida-vendor-key)
   print -r -- "vendor key stored as aida-vendor-key; it is not in this repo or the image"
 else
   print -r -- "no AIDA_VENDOR_KEY exported: deploying without a hosted responder"
@@ -86,6 +89,21 @@ gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "$
 # submit stalls there. Global builds run on this account and push to the same registry.
 gcloud builds submit "$ROOT" --tag "$IMAGE:latest" --project "$PROJECT" \
   --timeout 30m --machine-type=e2-highcpu-8
+
+# A revision mounts a secret as its own service account, not as the person running this
+# script, and creating the service does not grant that account anything. Without this
+# binding the deploy dies with "Permission denied on secret" against a secret the operator
+# can read. The grant is per secret, never at project level.
+RUN_SA=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" \
+  --format 'value(template.spec.serviceAccountName)' --quiet 2>/dev/null || true)
+if [[ -z "$RUN_SA" ]]; then
+  RUN_SA="$(gcloud projects describe "$PROJECT" --format 'value(projectNumber)' --quiet)-compute@developer.gserviceaccount.com"
+fi
+for SECRET in "${SECRET_NAMES[@]}"; do
+  gcloud secrets add-iam-policy-binding "$SECRET" --project "$PROJECT" \
+    --member "serviceAccount:$RUN_SA" --role roles/secretmanager.secretAccessor --quiet >/dev/null
+  print -r -- "granted $RUN_SA access to $SECRET"
+done
 
 # A service cannot name its own URL before it has one, so the real host is set on a second
 # revision. Aiding that: an existing service gets the new image with no traffic, reports its
