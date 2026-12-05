@@ -18,7 +18,7 @@ import './workspace-shell.css';
 export default function WorkspaceShell({
   children, overlays, mode='board', onModeChange, space='all', spaces=[],
   onSpaceChange, onAdd, onSources, onSettings, onSearch,
-  searchContent, searchOpen: controlledSearchOpen, onSearchOpenChange, busy=false, status, native=false, className='',
+  searchContent, searchOpen: controlledSearchOpen, onSearchOpenChange, busy=false, status, deployed=false, native=false, className='',
 }) {
   const [pickerOpen,setPickerOpen]=useState(false);
   const [internalSearchOpen,setInternalSearchOpen]=useState(false);
@@ -116,7 +116,7 @@ export default function WorkspaceShell({
       </nav>
       <div className="aida-shell__rail-bottom">
         {onSettings&&<button type="button" onClick={onSettings} aria-label="Settings" title="Settings"><Settings2 size={19}/></button>}
-        <span className="aida-shell__local" title={status?.hosted?'Hosted workspace':'Local workspace'}><i/>{status?.hosted?'Hosted':'Local'}</span>
+        <span className="aida-shell__local" title={deployed?'Hosted workspace':'Local workspace'}><i/>{deployed?'Hosted':'Local'}</span>
       </div>
     </aside>
     <header className="aida-shell__bar">
