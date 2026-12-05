@@ -17,7 +17,8 @@ FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    AIDA_DATA_DIR=/var/lib/aida
+    AIDA_DATA_DIR=/var/lib/aida \
+    HOME=/var/lib/aida
 
 WORKDIR /app
 
@@ -32,14 +33,15 @@ COPY personality ./personality
 COPY --from=ui /app/frontend/dist ./frontend/dist
 COPY deploy/seed-host.py ./deploy/seed-host.py
 
-# The responder records and the sqlite file are written by the running user, so that
-# user must own the data directory. 65534 is the unprivileged uid Cloud Run expects.
-RUN useradd -r -u 65534 -d /var/lib/aida aida \
- && mkdir -p "$AIDA_DATA_DIR" \
- && chown -R 65534:65534 /app "$AIDA_DATA_DIR" \
+# The responder records and the sqlite file are written by the running user, and AIDA
+# insists its data directory is 0700 and owned by that user. Cloud Run runs the container
+# as uid 1000 whatever USER the image names, and Debian already binds 65534 to nobody, so
+# the image takes 1000 directly rather than creating an account that collides with one.
+RUN mkdir -p "$AIDA_DATA_DIR" \
+ && chown -R 1000:1000 /app "$AIDA_DATA_DIR" \
  && chmod 700 "$AIDA_DATA_DIR"
 
-USER 65534
+USER 1000
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=4s --start-period=6s \
