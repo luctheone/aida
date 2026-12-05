@@ -1,12 +1,17 @@
 # AIDA without the Mac: the same backend, the same interface, one synthetic workspace.
 # Two stages, so a clone of this repository builds with nothing but docker: the interface
 # is compiled here rather than being committed to git or pre-staged on disk.
+#
+# The stage mirrors the repository's layout, because the interface inlines two neighbours
+# by relative path — the personality guide it displays and the Figma plugin it ships.
 FROM node:20-alpine AS ui
-WORKDIR /ui
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend ./
-RUN npm run build
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./frontend/
+RUN npm --prefix frontend ci
+COPY frontend ./frontend
+COPY personality ./personality
+COPY tools ./tools
+RUN npm --prefix frontend run build
 
 FROM python:3.12-slim
 
@@ -24,7 +29,7 @@ COPY importers.py ./
 COPY semantic.py ./
 COPY backend ./backend
 COPY personality ./personality
-COPY --from=ui /ui/dist ./frontend/dist
+COPY --from=ui /app/frontend/dist ./frontend/dist
 COPY deploy/seed-host.py ./deploy/seed-host.py
 
 # The responder records and the sqlite file are written by the running user, so that

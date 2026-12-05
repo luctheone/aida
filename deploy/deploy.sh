@@ -81,7 +81,10 @@ fi
 gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "$PROJECT" >/dev/null 2>&1 \
   || gcloud artifacts repositories create "$REPO" --repository-format=docker --location="$REGION" --project "$PROJECT"
 
-gcloud builds submit "$ROOT" --tag "$IMAGE:latest" --project "$PROJECT" --region "$REGION" \
+# Global Cloud Build, not a regional one: the regional path authenticates through
+# application-default credentials whose quota project belongs to another setup, and the
+# submit stalls there. Global builds run on this account and push to the same registry.
+gcloud builds submit "$ROOT" --tag "$IMAGE:latest" --project "$PROJECT" \
   --timeout 30m --machine-type=e2-highcpu-8
 
 # A service cannot name its own URL before it has one: the first revision starts with no
