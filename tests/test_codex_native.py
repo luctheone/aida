@@ -6,7 +6,7 @@ import threading
 import time
 import unittest
 
-from backend.agent_run import AgentRun, native_tool_specs
+from backend.agent_run import AgentRun, MAX_SCREENSHOT_BYTES, native_tool_specs
 from backend.codex_harness import CodexTurn
 from backend.local_inference import Generation
 from backend.tools import ToolPermissions
@@ -86,6 +86,43 @@ class CodexNativeTests(unittest.TestCase):
         self.assertTrue(self.replies[1]['result']['success'])
         self.assertEqual(self.native._window_controls,{})
 
+    def test_write_approval_names_the_field_and_the_text(self):
+        # The same consent rule the HTTP routes prove: the card states which control receives text and
+        # what that text is, because a ref alone is approval without information.
+        self.request(); self.approve()
+        self.complete({'ok':True,'controls':1,'source':'controls','more':False,
+                       'text':'Controls of Notes:\nc1 TextArea "Note body"',
+                       'control_labels':[{'ref':'c1','label':'TextArea "Note body"'}]})
+        self.wait(lambda:not self.turn._native_busy)
+        self.request('computer_write',{'ref':'c1','text':'two percent milk'},callId='write-fixture')
+        card=self.approve()
+        self.assertEqual(card['title'],'Type in window field')
+        self.assertIn('TextArea "Note body"',card['detail'])
+        self.assertIn('\n\ntwo percent milk',card['detail'])
+        self.complete({'ok':True,'control':'two percent milk','typed':16})
+        self.wait(lambda:len(self.replies)==2)
+        self.assertTrue(self.replies[1]['result']['success'])
+        # The card's field label is for the human; the model gets the wrapper's result, not a second
+        # copy of the approval copy it never saw.
+        self.assertNotIn('TextArea',json.dumps(self.replies[1]['result']['contentItems']))
+
+    def test_a_menu_ref_is_pressable_when_the_window_is_withheld(self):
+        # The text fallback parses only c-prefixed ids, so a menu bar read is pressable solely through
+        # the wrapper's own label list. If that list stops registering, every press of a withheld window
+        # fails with "read the window first" and the model cannot recover.
+        self.request(); self.approve()
+        self.complete({'ok':True,'controls':1,'source':'menus','more':False,
+                       'text':'Menus of Preview — the window itself gave AIDA no controls:\nm2 Menu "Export"',
+                       'control_labels':[{'ref':'m2','label':'Menu "Export"'}]})
+        self.wait(lambda:not self.turn._native_busy)
+        self.request('computer_press',{'ref':'m2'},callId='menu-fixture')
+        card=self.approve()
+        self.assertEqual(card['tool'],'computer_press')
+        self.assertIn('Menu "Export"',card['detail'])
+        self.complete({'ok':True,'control':'Export'})
+        self.wait(lambda:len(self.replies)==2)
+        self.assertTrue(self.replies[1]['result']['success'])
+
     def test_foreign_turn_namespace_or_undeclared_tools_are_not_parked(self):
         for over in [{'threadId':'other'}, {'turnId':'other'}, {'namespace':'other'}, {'tool':'command_run'}]:
             self.request(**over)
@@ -130,6 +167,27 @@ class CodexNativeTests(unittest.TestCase):
         self.harness.use_thread(ACCOUNT,cwd=self.tmp,vault_thread_id='vault-fixture',native_tools=[])
         self.assertEqual(self.pool.connection.methods().count('thread/start'),2)
         self.assertNotIn('dynamicTools',[params for method,params in self.pool.connection.calls if method=='thread/start'][-1])
+
+class WindowPictureResultTests(unittest.TestCase):
+    """An unreadable or oversized capture must be said out loud, not sent as a broken picture part.
+
+    The valid path is proved end to end over the HTTP routes; these two branches only ever appear when
+    macOS hands back something the harness cannot represent, which is exactly when a silent drop would
+    leave the model claiming it saw a window.
+    """
+
+    def test_unreadable_base64_is_reported_as_no_picture(self):
+        message = AgentRun._result_message('computer_screenshot',
+                                           {'ok': True, 'image_base64': 'not base64 at all!'}, 4000)
+        self.assertNotIn('images', message)
+        self.assertEqual(message['content'], 'The shared-window screenshot was not a valid bounded image.')
+
+    def test_an_oversized_capture_is_reported_as_no_picture(self):
+        message = AgentRun._result_message('computer_screenshot',
+                                           {'ok': True, 'image_base64': 'A' * (2 * MAX_SCREENSHOT_BYTES + 2)}, 4000)
+        self.assertNotIn('images', message)
+        self.assertEqual(message['content'], 'The shared-window screenshot was not a valid bounded image.')
+
 
 if __name__=='__main__':
     unittest.main()

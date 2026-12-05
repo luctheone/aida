@@ -29,6 +29,22 @@ API_KEY = "fixture-key-that-never-reaches-a-real-host-0123456789"
 DESKTOP_TOKEN = "fixture-desktop-token"
 NOTE = "The fixture note says the deploy is on Thursday."
 ANSWER = "Thursday, from the note you shared."
+def _window_png():
+    """A real one-pixel PNG, built here rather than pasted, so the magic bytes the runner checks for
+    are the bytes this file actually produces."""
+    import base64
+    import struct
+    import zlib
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(b"\x00\xdc\x62\x37"))
+           + chunk(b"IEND", b""))
+    return base64.b64encode(png).decode()
+
+
+WINDOW_PNG = _window_png()
 VENDOR_POSTS = []
 VENDOR_TURNS = []
 # Transport failures the fixture itself caused (reset, refused, unanswerable socket). Named in an
@@ -513,7 +529,7 @@ class AgentApiTests(unittest.TestCase):
 
     # -- the accessibility control tier ------------------------------------
     WINDOW_TEXT = ('c1 Button "New Note" @112,160 88x24\n'
-                   'c2 TextArea "two percent milk" @120,240 760x400')
+                   'c2 TextArea "Note body" @120,240 760x400')
 
     def approve(self, run_id):
         """Resolve the approval a run is parked on and hand back its own event, so the sentence the
@@ -563,7 +579,7 @@ class AgentApiTests(unittest.TestCase):
         self.assertEqual([operation["tool"], operation["target_id"]], ["computer_inspect", "win-1"])
         # A press approval has to name the thing it will press; a bare id would be consent blind.
         press = self.approve(started["run_id"])
-        self.assertEqual(press["tool"], "computer_press")
+        self.assertEqual([press["tool"], press["title"]], ["computer_press", "Press window control"])
         self.assertIn('Button "New Note"', press["detail"])
         self.complete(started["run_id"], {"ok": True, "control": "New Note"})
         row = self.wait_state(started["run_id"], "completed")
@@ -575,6 +591,29 @@ class AgentApiTests(unittest.TestCase):
         self.assertIn("2 controls", json.dumps(row["tools"]))
         saved = self.wait_thread(started["thread_id"], started["run_id"], rows=2)
         self.assertNotIn("TextArea", json.dumps(saved["messages"]))
+
+    def test_a_window_write_approval_names_the_field_and_the_text(self):
+        # An approval is consent, so it has to be legible without opening the model's turn: the card
+        # states which control receives text and what that text is, and the step list keeps the
+        # same titles after the run finishes.
+        self.enable_tools(computer_use=True)
+        self.share(computer="win-1")
+        VENDOR_TURNS.append(tool_turn(("computer_inspect", {})))
+        VENDOR_TURNS.append(tool_turn(("computer_write", {"ref": "c2", "text": "two percent milk"})))
+        VENDOR_TURNS.append(text_turn("Typed it in."))
+        started = self.start_run(prompt="Type the shopping list.", use_tools=True,
+                                native_targets={"computer": "win-1"})
+        self.approve(started["run_id"])
+        self.complete(started["run_id"], {"ok": True, "name": "Notes", "controls": 2, "more": False,
+                                         "frame": [12, 40, 900, 600], "text": self.WINDOW_TEXT})
+        write = self.approve(started["run_id"])
+        self.assertEqual([write["tool"], write["title"]], ["computer_write", "Type in window field"])
+        self.assertIn('TextArea "Note body"', write["detail"])
+        self.assertIn("\n\ntwo percent milk", write["detail"])
+        self.complete(started["run_id"], {"ok": True, "control": "two percent milk", "typed": 16})
+        row = self.wait_state(started["run_id"], "completed")
+        self.assertEqual([tool["title"] for tool in row["tools"]],
+                         ["Read window controls", "Type in window field"])
 
     def test_a_control_action_without_a_read_is_refused_before_it_asks(self):
         self.enable_tools(computer_use=True)
@@ -590,9 +629,9 @@ class AgentApiTests(unittest.TestCase):
                                                             "workspace_generation": self.generation})[1]["operation"])
         self.assertEqual([post for post in VENDOR_POSTS if "New Note" in json.dumps(post)], [])
 
-    def test_the_picture_tier_only_arrives_with_a_responder_that_sees(self):
-        self.enable_tools(computer_use=True)
-        self.share(computer="win-1")
+    def enable_vision_responder(self):
+        """Point the run at a metered fixture that declares both tools and images. The key is written to
+        the loopback vendor only, and no real host is ever addressed."""
         self.request("/api/settings/endpoints", {
             "action": "add", "id": "seeing", "workspace_generation": self.generation,
             "config": {"preset": "gemini", "label": "Seeing Fixture", "model": "gemini-flash",
@@ -603,12 +642,78 @@ class AgentApiTests(unittest.TestCase):
         self.assertEqual(self.request("/api/settings/models", {
             "workspace_generation": self.generation, "provider": "endpoint:seeing",
             "model": "gemini-flash"})[0], 200)
+
+    def test_the_picture_tier_only_arrives_with_a_responder_that_sees(self):
+        self.enable_tools(computer_use=True)
+        self.share(computer="win-1")
+        self.enable_vision_responder()
         VENDOR_TURNS.append(text_turn("I can be shown a window."))
         started = self.start_run(prompt="Look at my window.", use_tools=True, native_targets={"computer": "win-1"})
         self.wait_state(started["run_id"], "completed")
         advertised = [row["function"]["name"] for row in VENDOR_POSTS[0]["tools"]]
         self.assertIn("computer_screenshot", advertised)
         self.assertIn("computer_inspect", advertised)
+
+    def test_a_window_picture_reaches_the_model_and_stays_out_of_the_thread(self):
+        # A screenshot is the one tool result that is not text: it has to arrive as an image part, and
+        # its base64 must not be stored anywhere the turn outlives — neither the polled roster nor the
+        # encrypted thread — because a window picture is somebody else's screen, not a memory.
+        self.enable_tools(computer_use=True)
+        self.share(computer="win-1")
+        self.enable_vision_responder()
+        VENDOR_TURNS.append(tool_turn(("computer_screenshot", {})))
+        VENDOR_TURNS.append(text_turn("There is a red map pin."))
+        started = self.start_run(prompt="What is in my window?", use_tools=True,
+                                 native_targets={"computer": "win-1"})
+        card = self.approve(started["run_id"])
+        self.assertEqual([card["tool"], card["title"]], ["computer_screenshot", "Capture shared window"])
+        self.complete(started["run_id"], {"ok": True, "name": "Maps", "image_base64": WINDOW_PNG,
+                                          "bytes": len(WINDOW_PNG)})
+        self.wait_state(started["run_id"], "completed")
+        carried = [row for row in VENDOR_POSTS[1]["messages"]
+                   if isinstance(row.get("content"), list) and any(
+                       isinstance(part, dict) and part.get("type") == "image_url" for part in row["content"])]
+        self.assertEqual(len(carried), 1, "the picture never became an image part for the responder")
+        # An OpenAI tool message is text-only, so the picture rides in the next turn and says what it is.
+        self.assertEqual(carried[0]["role"], "user")
+        self.assertIn("computer_screenshot", json.dumps(carried[0]["content"][0]))
+        self.assertIn(WINDOW_PNG, json.dumps(carried[0]))
+        row = self.wait_state(started["run_id"], "completed")
+        self.assertNotIn(WINDOW_PNG, json.dumps(row["tools"]))
+        self.assertIn("Capture shared window", json.dumps(row["tools"]))
+        saved = self.wait_thread(started["thread_id"], started["run_id"], rows=2)
+        self.assertNotIn(WINDOW_PNG, json.dumps(saved["messages"]))
+
+    def test_a_menu_only_read_is_pressable_and_says_so(self):
+        # macOS withholds some windows entirely, so AIDA is left with the menu bar. A menu list is still
+        # a control list: its refs must register for a press, and the step must not claim it read the
+        # window's controls when it read its menus.
+        self.enable_tools(computer_use=True)
+        self.share(computer="win-1")
+        VENDOR_TURNS.append(tool_turn(("computer_inspect", {})))
+        VENDOR_TURNS.append(tool_turn(("computer_press", {"ref": "m2"})))
+        VENDOR_TURNS.append(text_turn("Opened the menu."))
+        started = self.start_run(prompt="Show me the export command.", use_tools=True,
+                                 native_targets={"computer": "win-1"})
+        self.approve(started["run_id"])
+        self.complete(started["run_id"], {
+            "ok": True, "name": "Preview", "controls": 2, "more": False, "source": "menus",
+            "frame": [12, 40, 900, 600],
+            "text": 'Menus of Preview — the window itself gave AIDA no controls:\n'
+                    'm1 Menu "File" @30,8 40x20\nm2 Menu "Export" @74,8 52x20',
+            "control_labels": [{"ref": "m1", "label": 'Menu "File"'},
+                               {"ref": "m2", "label": 'Menu "Export"'}]})
+        press = self.approve(started["run_id"])
+        self.assertEqual([press["tool"], press["title"]], ["computer_press", "Press window control"])
+        self.assertIn('Menu "Export"', press["detail"])
+        self.complete(started["run_id"], {"ok": True, "control": "Export"})
+        row = self.wait_state(started["run_id"], "completed")
+        self.assertIn("2 menu entries", json.dumps(row["tools"]))
+        # The wrapper's private label list is for the approval card; the model reads the same text the
+        # person sees, without a second copy of every label.
+        read_back = [row for row in VENDOR_POSTS[1]["messages"] if row.get("role") == "tool"][-1]
+        self.assertNotIn("control_labels", read_back["content"])
+        self.assertIn('Menu "Export"', json.loads(read_back["content"])["text"])
 
     # -- stopping ----------------------------------------------------------
     def test_a_live_run_stops_on_request_and_the_log_closes_at_that_state(self):

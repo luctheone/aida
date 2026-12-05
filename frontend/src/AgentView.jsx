@@ -16,6 +16,7 @@ import {useModelPower} from './ModelPowerControl';
 import {responderChip, responderName} from './responderChip.mjs';
 import {modelLabel} from './modelLabel.mjs';
 import {toolSwitchState, resumedSwitchOn} from './agentToolSwitch.mjs';
+import {nativeStatusLine} from './nativeStatusLine.mjs';
 import {agentRunStore,isTerminalRun} from './agentRuns.mjs';
 import {engineLabel,ENGINE_LINE} from './codexEvents.mjs';
 import {keyAction,allowsGlobalKey,recallLast,fieldClaims} from './codexKeys.mjs';
@@ -33,7 +34,7 @@ const STATE_LABEL={queued:'Queued',running:'Working',waiting_approval:'Awaiting 
   failed:'Failed',stopped:'Stopped',interrupted:'Interrupted',unknown:'Not in this session'};
 const STAGE_LABEL={preparing:'Preparing context',starting:'Starting',thinking:'Thinking',writing:'Working',completed:'Done'};
 const TOOL_ICON={command_run:Terminal,file_read:BookOpen,file_list:Folder,file_search:Search,code_edit_propose:GitCompare,
-  browser_read:Globe,browser_navigate:Globe,browser_capture:Globe,computer_screenshot:Gamepad2,
+  browser_inspect:Globe,browser_navigate:Globe,browser_click:MousePointer2,browser_type:Type,computer_screenshot:Gamepad2,
   computer_click:MousePointer2,computer_press:MousePointer2,computer_type:Type,computer_write:Type,
   computer_inspect:ScanText};
 const GROUP_LABEL=Object.fromEntries(GROUPS.map(group=>[group.id,group.label]));
@@ -699,9 +700,7 @@ export default function AgentView({apiClient=api,workspaceGeneration='',demo=fal
             </div>}
             {state.turns.map(turn=><Turn key={turn.id} turn={turn} onCitation={onOpenMemory}
               onRepeat={turn.runId===state.focused?null:(value=>{setText(value||'');input.current?.focus()})}/>)}
-            {waitingNative&&busy&&<p className="agent-native">{nativeTool
-              ?`Doing “${nativeTool.title}” in the AIDA app on this Mac.`
-              :'Waiting for the AIDA app on this Mac to finish a window or tab action.'}</p>}
+            {waitingNative&&busy&&<p className="agent-native">{nativeStatusLine(nativeTool)}</p>}
           </div>
           <div className="agent-decision">
             {(toolsOn||tool.block==='responder')&&tool.line&&<p className="agent-blocked">

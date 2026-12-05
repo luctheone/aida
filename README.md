@@ -156,8 +156,8 @@ question in prose.
 Every count below was read off a run, on 5 December 2026, against this tree:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -t tests -p 'test_*.py'  # 742 tests, 1 skipped
-node --test 'frontend/src/**/*.test.mjs'                                # 538 tests
+.venv/bin/python -m unittest discover -s tests -t tests -p 'test_*.py'  # 749 tests, 1 skipped
+node --test 'frontend/src/**/*.test.mjs'                                # 552 tests
 python3 deploy/live-check.py                                            # 33 live assertions
 ```
 
@@ -170,6 +170,10 @@ create no credential directory.
 `frontend/src/deployedWiring.test.mjs` scans every component that declares a `deployed` prop
 and fails on a call site that omits it — that omission is what made a hosted build recite
 desktop copy about a machine it cannot see.
+
+`frontend/src/agentToolCoverage.test.mjs` reads the backend's own tool registry, its title map
+and the view's icon map, and fails on a tool the interface would render as a bare spinner — the
+drift that let three browser tools ship with no icon while two retired names still had one.
 
 `deploy/live-check.py` needs no editing to point at your service: it takes `AIDA_URL` or asks
 `gcloud`, reads the passphrase from `.local/demo-access.txt`, deletes the board node it writes,
