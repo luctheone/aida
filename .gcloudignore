@@ -1,0 +1,10 @@
+# Cloud Build tars the working directory and uploads it. This is what the image build
+# genuinely needs, plus the source of everything that must never leave a laptop.
+.git
+.local
+.venv
+**/__pycache__
+*.pyc
+frontend/node_modules
+frontend/qa
+tests
