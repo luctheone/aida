@@ -177,6 +177,12 @@ and exits nonzero if any gate slipped. Its private-string scan reports a **skip*
 until you list the names to look for in `.local/privacy-terms.txt`; the same run proves the
 matcher is not vacuous by finding the fixture's invented organisation.
 
+`frontend/qa/host-truth.mjs` drives the served page in a Chrome started with
+`--remote-debugging-port=9555`, opens every surface with real pointer events, and fails on any
+sentence that claims the visitor's own machine: 25 checks against the deployed service on
+5 December 2026. It clears cookies first, because a remembered session skips the gate and a run
+that quietly loses two checks is not a pass. Captures land in `frontend/qa/`, untracked.
+
 ## Licence
 
 Apache License 2.0. `backend/vendor/` holds MIT-licensed upstream code with its own

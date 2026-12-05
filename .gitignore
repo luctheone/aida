@@ -9,3 +9,4 @@ __pycache__/
 *.sqlite3
 *.log
 .scene-render-test-*/
+frontend/qa/*.png
