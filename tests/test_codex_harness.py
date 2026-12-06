@@ -33,6 +33,25 @@ from backend.memory import MAX_THREAD_MESSAGES
 ACCOUNT = "plan-a"
 OTHER = "plan-b"
 
+# Two shapes of the CLI's own meter answer, measured field names from a real read. One is a plan with
+# room; the other is the plan that refuses a turn, which the CLI otherwise reports as a plain failure.
+# 7230, not 7200: the countdown floors to whole minutes, so an exact two hours reads "1h 59m" a
+# second after this module loads.
+RESETS_AT = int(time.time()) + 7230
+METER_OPEN = {"rateLimits": {
+    "primary": {"usedPercent": 45, "windowDurationMins": 300, "resetsAt": RESETS_AT},
+    "secondary": {"usedPercent": 7, "windowDurationMins": 10080, "resetsAt": RESETS_AT + 604800},
+    "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
+    "spendControlReached": False, "rateLimitReachedType": None}}
+METER_SPENT = {"rateLimits": {
+    "limitId": "codex",
+    "primary": {"usedPercent": 100, "windowDurationMins": 300, "resetsAt": RESETS_AT},
+    "secondary": {"usedPercent": 88, "windowDurationMins": 10080, "resetsAt": RESETS_AT + 604800},
+    "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
+    "spendControlReached": False, "rateLimitReachedType": "primary"},
+    "rateLimitResetCredits": {"availableCount": 1,
+                              "credits": [{"id": "rc-1", "status": "available", "title": "Full reset"}]}}
+
 
 class FakeJob:
     """The generation seam a run owns: `check` is what a stop and a budget both ride on."""
@@ -425,6 +444,74 @@ class TurnCases(unittest.TestCase):
         with self.assertRaises(InferenceError) as caught:
             list(stream)
         self.assertIn("model rejected the prompt", str(caught.exception))
+        self.assertNotIn("usage", str(caught.exception),
+                         "a failure with no meter answer must not borrow one for an explanation")
+
+    def test_a_spent_meter_turn_says_usage_instead_of_a_mystery_failure(self) -> None:
+        # This is the sentence the plan owes him: a turn that never ran because usage is out must not
+        # arrive as "the turn failed", because that reads like an AIDA bug he has to go and fix.
+        self.pool.connection.replies["account/rateLimits/read"] = METER_SPENT
+        turn = make_turn(self.harness)
+        stream = turn.stream(None, [], 1024, lambda event: None)
+        turn.receive("turn/completed", {"status": "failed"}, None)
+        with self.assertRaises(InferenceError) as caught:
+            list(stream)
+        said = str(caught.exception)
+        self.assertIn("out of usage", said)
+        self.assertIn("5-hour limit is spent", said)
+        self.assertIn("resets in 2h 0m", said)
+        self.assertIn("1 reset credit", said)
+        self.assertNotIn("Codex reported the turn failed", said)
+        self.assertEqual(self.pool.connection.methods().count("turn/start"), 1,
+                         "a plan that is out of usage is never retried")
+
+    def test_a_meter_the_turn_already_saw_answers_without_a_second_call(self) -> None:
+        turn = make_turn(self.harness)
+        stream = turn.stream(None, [], 1024, lambda event: None)
+        turn.receive("account/rateLimits/updated", {"rateLimits": METER_SPENT["rateLimits"]}, None)
+        turn.receive("turn/completed", {"status": "failed"}, None)
+        with self.assertRaises(InferenceError) as caught:
+            list(stream)
+        self.assertIn("out of usage", str(caught.exception))
+        self.assertNotIn("account/rateLimits/read", self.pool.connection.methods(),
+                         "a meter the child already pushed must not be asked for again")
+
+    def test_a_meter_with_room_does_not_become_the_explanation(self) -> None:
+        self.pool.connection.replies["account/rateLimits/read"] = METER_OPEN
+        turn = make_turn(self.harness)
+        stream = turn.stream(None, [], 1024, lambda event: None)
+        turn.receive("turn/completed", {"status": "failed", "error": "the model refused the prompt"}, None)
+        with self.assertRaises(InferenceError) as caught:
+            list(stream)
+        self.assertEqual(str(caught.exception), "the model refused the prompt")
+
+    def test_a_closed_connection_is_not_relaid_as_usage(self) -> None:
+        # A dead child has its own cause; the meter is not consulted, even when it would have blamed usage.
+        self.pool.connection.replies["account/rateLimits/read"] = METER_SPENT
+        turn = make_turn(self.harness)
+        stream = turn.stream(None, [], 1024, lambda event: None)
+        turn._fail("The Codex connection ended")
+        with self.assertRaises(InferenceError) as caught:
+            list(stream)
+        self.assertEqual(str(caught.exception), "The Codex connection ended")
+        self.assertNotIn("account/rateLimits/read", self.pool.connection.methods())
+
+    def test_a_turn_the_cli_refuses_on_a_spent_meter_names_usage(self) -> None:
+        connection = self.pool.connection
+        connection.replies["account/rateLimits/read"] = METER_SPENT
+
+        def refuse(method: str, params: dict | None = None, *, timeout: float | None = None) -> dict:
+            connection.calls.append((method, dict(params or {})))
+            if method == "turn/start":
+                raise harness_module.RpcError("usage limit reached, retry in 2h")
+            return dict(connection.replies.get(method, {}))
+
+        connection.call = refuse
+        turn = make_turn(self.harness)
+        with self.assertRaises(InferenceError) as caught:
+            turn.stream(None, [], 1024, lambda event: None)
+        self.assertIn("out of usage", str(caught.exception))
+        self.assertIn("usage limit reached", str(caught.exception))
 
     def test_an_unknown_notification_is_recorded_not_swallowed(self) -> None:
         turn = make_turn(self.harness)
@@ -513,7 +600,7 @@ class Reconstruction(unittest.TestCase):
     def test_digest_keeps_words_and_reduces_steps(self) -> None:
         # A saved vault row stores its words under `text`, a live message under `content`; both
         # must survive, or a rebuild arrives with nothing to remember.
-        thread = {"folder": "/Users/you/code/app", "messages": [
+        thread = {"folder": "/Users/lucas/code/app", "messages": [
             {"role": "user", "text": "Make the rail load faster."},
             {"role": "assistant", "content": "I will measure first.", "engine": "codex",
              "tools": [{"tool": "command_run", "status": "ok", "detail": "pytest -q"},
@@ -522,7 +609,7 @@ class Reconstruction(unittest.TestCase):
         digest, dropped = build_digest(thread)
         self.assertIn("Make the rail load faster.", digest)
         self.assertIn("I will measure first.", digest)
-        self.assertIn("work area: /Users/you/code/app", digest)
+        self.assertIn("work area: /Users/lucas/code/app", digest)
         self.assertIn("command_run", digest)
         self.assertIn("rail.tsx", digest)
         self.assertNotIn("+++ b", digest)

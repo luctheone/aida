@@ -368,3 +368,38 @@ def describe_window(window: dict[str, Any], *, now: float | None = None) -> dict
         else:
             text = "Resets now"
     return {**window, "label": label, "resets_in": text}
+
+
+def usage_stop(rates: Any, *, now: float | None = None) -> str:
+    """Say when the plan itself refused a turn, from the meter rather than from the error text.
+
+    A turn the plan refuses because usage is spent arrives in the same shape as any other failure, so the
+    account's own windows are the only evidence that can tell them apart. An unread meter, or a meter that
+    says there is room, returns "" so the CLI's own sentence stands rather than a guessed cause.
+    """
+    row = rates.get("rateLimits") if isinstance(rates, dict) else None
+    if not isinstance(row, dict):
+        row = rates if isinstance(rates, dict) else None
+    if not isinstance(row, dict):
+        return ""
+    if row.get("spendControlReached"):
+        return ("Codex cannot answer: a spend control on this account is reached, so the plan will not "
+                "take another turn until that changes.")
+    if not row.get("rateLimitReachedType"):
+        return ""
+    windows = [describe_window(found, now=now) for found in
+               (_window(row.get(key)) for key in ("primary", "secondary")) if found]
+    blocked = next((found for found in windows if found["used"] >= 100), None) or (windows[0] if windows else None)
+    credits = row.get("credits") if isinstance(row.get("credits"), dict) else {}
+    detail = f" Your {blocked['label'].lower()} is spent" if blocked else " The plan reports its usage limit is reached"
+    if blocked:
+        detail += f" ({blocked['used']}% used)"
+        if blocked["resets_in"]:
+            detail += f", and it {blocked['resets_in'].lower()}"
+    if credits.get("hasCredits") or credits.get("unlimited"):
+        detail += " — credits remain, so this limit may not be the whole story"
+    resets = rates.get("rateLimitResetCredits") if isinstance(rates, dict) else None
+    available = resets.get("availableCount") if isinstance(resets, dict) else None
+    if isinstance(available, int) and available > 0:
+        detail += f". You have {available} reset credit{'s' if available > 1 else ''} to redeem in Models"
+    return f"Codex cannot answer: this plan is out of usage.{detail}."

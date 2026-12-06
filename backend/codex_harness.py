@@ -34,6 +34,7 @@ from queue import Empty, Queue
 from typing import Any, Callable, Iterator
 
 from .agent_run import AgentRun, native_tool_specs
+from .codex_account import usage_stop  # A stopped turn needs the meter, not a guess at the error text.
 from .codex_app_server import AppServerPool, ServerStartError
 from .codex_home import CodexHome, CodexHomes, HomeError, load_rows, save_rows
 from .codex_rpc import RpcError
@@ -58,6 +59,8 @@ CAPABILITY_METHODS = ("account/read", "account/rateLimits/read", "account/usage/
                       "thread/list", "threadSection/list", "skills/list", "hooks/list",
                       "mcpServerStatus/list", "experimentalFeature/list", "permissionProfile/list",
                       "config/read")
+# What the CLI's failure says when it says nothing, and so is no evidence of a cause.
+GENERIC_TURN_FAILURE = "Codex reported the turn failed"
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{6,64}")
 
 # Inbound requests are the only way the child can ask a human for something. Each one needs a
@@ -273,6 +276,7 @@ class CodexTurn:
         self._finished = False
         self._error = ""
         self.usage: dict[str, Any] = {}
+        self._limits: dict[str, Any] | None = None
         self.started = time.monotonic()
         self._answers: dict[str, dict[str, Any]] = {}
         self._emit: Callable = lambda event: None
@@ -598,7 +602,8 @@ class CodexTurn:
             goal = params.get("goal") if isinstance(params.get("goal"), dict) else {}
             out.append({"type": "goal", "goal": goal, "state": "cleared" if "cleared" in method else "updated"})
         elif method == "account/rateLimits/updated":
-            out.append({"type": "limits", "limits": params.get("rateLimits") or params})
+            self._limits = params.get("rateLimits") or params
+            out.append({"type": "limits", "limits": self._limits})
         elif method in ("hook/started", "hook/completed"):
             hook = params.get("hook") if isinstance(params.get("hook"), dict) else {}
             out.append({"type": "hook", "status": "done" if "completed" in method else "running",
@@ -685,7 +690,7 @@ class CodexTurn:
                                                     self.sandbox, SANDBOX_POLICY["read-only"])})
         except RpcError as exc:
             self.harness.unbind(self.thread_id, self)
-            raise InferenceError(f"Codex did not take this turn: {exc}") from None
+            raise InferenceError(self._failure(f"Codex did not take this turn: {exc}")) from None
         with self._guard:
             observed = _short(result.get("turnId") or (result.get("turn") or {}).get("id")
                               if isinstance(result.get("turn"), dict) else result.get("turnId"), 80)
@@ -721,8 +726,10 @@ class CodexTurn:
                     action = self._forward(event, emit)
                     if action == "end":
                         break
+                    if action == "closed":
+                        raise InferenceError(self._error or "The Codex connection ended")
                     if action == "error":
-                        raise InferenceError(self._error or "The Codex turn stopped")
+                        raise InferenceError(self._failure(self._error or GENERIC_TURN_FAILURE))
                     if action == "yield":
                         yield event
                 if self.job is not None:
@@ -768,7 +775,7 @@ class CodexTurn:
             emit(event["approval"].card(self.thread_id, self.turn_id))
             return "emit"
         if "closed" in event:
-            return "error"
+            return "closed"
         kind = event.get("type")
         if kind in ("tool", "notice", "approval_resolved"):
             emit(event)
@@ -776,7 +783,7 @@ class CodexTurn:
         if kind == "end_turn":
             status = _short(event.get("status"), 30)
             if status in ("failed", "error") or event.get("error"):
-                self._error = _text(event.get("error"), 300) or "Codex reported the turn failed"
+                self._error = _text(event.get("error"), 300) or GENERIC_TURN_FAILURE
                 with self._guard:
                     self._finished = True
                 return "error"
@@ -786,6 +793,33 @@ class CodexTurn:
         if kind in DELTA_EVENTS:
             return "yield"
         return "yield"
+
+    def _usage_stop(self) -> str:
+        """Name usage as the cause of a failed turn only when the plan's own meter says so.
+
+        The CLI reports a refused-for-usage turn in the same shape as a harness bug, and the two need
+        opposite responses: one waits for a window to reset, the other is AIDA's to fix. A meter that
+        cannot be read returns "", so the CLI's sentence stands and no cause is invented. Nothing here
+        resends the turn.
+        """
+        seen = self._limits
+        if seen is None:
+            server = self.server
+            if server is None or not server.alive:
+                return ""
+            try:
+                seen = server.call("account/rateLimits/read", {}, timeout=6.0)
+            except (RpcError, OSError, ValueError):
+                return ""
+        return usage_stop(seen)
+
+    def _failure(self, text: str) -> str:
+        """Lead with the meter when it explains the failure, and keep whatever the CLI actually said."""
+        usage = self._usage_stop()
+        if not usage:
+            return text
+        said = _short(re.sub(r"^Codex (did not take this turn|reported the turn failed):?\s*", "", text), 120)
+        return _short(usage if not said or said == GENERIC_TURN_FAILURE else f"{usage} The CLI said: {said}.", 290)
 
     def _interrupt(self) -> None:
         with self._guard:

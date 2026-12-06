@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend import codex_account  # noqa: E402
 from backend.codex_account import (MAC_LOGIN_CLOSED_NOTICE, NO_ROW_NOTICE, CodexAccount,  # noqa: E402
-                                   describe_window)
+                                   describe_window, usage_stop)
 from backend.codex_home import HomeError, save_rows  # noqa: E402
 from backend.server import AidaServer  # noqa: E402
 
@@ -282,17 +282,69 @@ class AccountProbeTests(unittest.TestCase):
 
 class WindowCopyTests(unittest.TestCase):
     def test_windows_are_named_and_counteddown_the_way_the_app_words_them(self):
+        # Offsets sit 30 s inside their minute/hour so the countdown floor cannot land on a boundary and
+        # disagree with the assertion a second later.
         five = describe_window({"kind": "five_hour", "minutes": 300, "used": 45, "remaining": 55,
-                                "resets_at": int(time.time()) + 8_400})
+                                "resets_at": int(time.time()) + 8_430})
         self.assertEqual(five["label"], "5-hour limit")
         self.assertEqual(five["resets_in"], "Resets in 2h 20m")
         weekly = describe_window({"kind": "weekly", "minutes": 10080, "used": 7, "remaining": 93,
-                                  "resets_at": int(time.time()) + 586_800})
+                                  "resets_at": int(time.time()) + 586_830})
         self.assertEqual([weekly["label"], weekly["resets_in"]], ["Weekly limit", "Resets in 6d 19h"])
         soon = describe_window({"kind": "five_hour", "minutes": 300, "used": 99, "remaining": 1,
                                 "resets_at": int(time.time()) + 40})
         self.assertEqual(soon["resets_in"], "Resets now")
         self.assertEqual(describe_window({"minutes": 60, "remaining": 50})["label"], "1-hour limit")
+
+
+class UsageStopTests(unittest.TestCase):
+    """What the meter can say about a turn that produced no answer — and what it must not claim."""
+
+    def test_a_meter_with_room_or_no_meter_at_all_says_nothing(self):
+        for rates in ({}, None, "junk", [], {"rateLimits": {}}, LIMITS_ANSWER):
+            self.assertEqual(usage_stop(rates), "", "an unread meter is not evidence of usage")
+
+    def test_a_reached_window_is_named_with_the_time_it_returns(self):
+        spent = {"rateLimits": {
+            "primary": {"usedPercent": 100, "windowDurationMins": 300, "resetsAt": int(time.time()) + 8_430},
+            "secondary": {"usedPercent": 40, "windowDurationMins": 10080, "resetsAt": int(time.time()) + 586_830},
+            "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
+            "spendControlReached": False, "rateLimitReachedType": "primary"}}
+        said = usage_stop(spent)
+        self.assertTrue(said.startswith("Codex cannot answer: this plan is out of usage."), said)
+        self.assertIn("Your 5-hour limit is spent (100% used)", said)
+        self.assertIn("resets in 2h 20m", said)
+        self.assertNotIn("Weekly", said, "the window that is not full must not be blamed")
+
+    def test_a_reached_type_with_no_window_stops_at_what_the_meter_actually_said(self):
+        # Without a window there is no reset time to promise, and inventing one is worse than saying less.
+        said = usage_stop({"rateLimits": {"credits": {}, "rateLimitReachedType": "weekly"}})
+        self.assertIn("The plan reports its usage limit is reached", said)
+        self.assertNotIn("Resets", said)
+
+    def test_a_spend_control_is_named_as_the_account_setting_it_is(self):
+        said = usage_stop({"rateLimits": {"spendControlReached": True, "rateLimitReachedType": "primary",
+                                          "credits": {"hasCredits": False, "unlimited": False}}})
+        self.assertIn("spend control", said)
+        self.assertNotIn("out of usage", said, "a spend cap is not the same problem as a spent window")
+
+    def test_credits_present_keep_the_claim_narrow(self):
+        # A reached window with credits left is the one case where usage may not be the whole story,
+        # so the sentence has to say so instead of sending him to wait for a reset that is not needed.
+        said = usage_stop({"rateLimits": {
+            "primary": {"usedPercent": 100, "windowDurationMins": 300, "resetsAt": int(time.time()) + 8_400},
+            "credits": {"hasCredits": True, "unlimited": False, "balance": "12"},
+            "rateLimitReachedType": "primary"}})
+        self.assertIn("credits remain", said)
+
+    def test_an_available_reset_credit_is_pointed_at_rather_than_left_hidden(self):
+        for count, wording in ((1, "1 reset credit to"), (2, "2 reset credits to")):
+            said = usage_stop({"rateLimits": {"primary": {"usedPercent": 100, "windowDurationMins": 300,
+                                                          "resetsAt": int(time.time()) + 8_400},
+                                              "rateLimitReachedType": "primary"},
+                               "rateLimitResetCredits": {"availableCount": count, "credits": []}})
+            self.assertIn(f"You have {wording} redeem in Models", said)
+
 
 
 class AccountRouteTests(unittest.TestCase):
