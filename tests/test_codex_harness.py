@@ -601,7 +601,7 @@ class Reconstruction(unittest.TestCase):
     def test_digest_keeps_words_and_reduces_steps(self) -> None:
         # A saved vault row stores its words under `text`, a live message under `content`; both
         # must survive, or a rebuild arrives with nothing to remember.
-        thread = {"folder": "/Users/lucas/code/app", "messages": [
+        thread = {"folder": "/Users/operator/code/app", "messages": [
             {"role": "user", "text": "Make the rail load faster."},
             {"role": "assistant", "content": "I will measure first.", "engine": "codex",
              "tools": [{"tool": "command_run", "status": "ok", "detail": "pytest -q"},
@@ -610,7 +610,7 @@ class Reconstruction(unittest.TestCase):
         digest, dropped = build_digest(thread)
         self.assertIn("Make the rail load faster.", digest)
         self.assertIn("I will measure first.", digest)
-        self.assertIn("work area: /Users/lucas/code/app", digest)
+        self.assertIn("work area: /Users/operator/code/app", digest)
         self.assertIn("command_run", digest)
         self.assertIn("rail.tsx", digest)
         self.assertNotIn("+++ b", digest)
