@@ -33,24 +33,24 @@ from backend.memory import MAX_THREAD_MESSAGES
 ACCOUNT = "plan-a"
 OTHER = "plan-b"
 
-# Two shapes of the CLI's own meter answer, measured field names from a real read. One is a plan with
-# room; the other is the plan that refuses a turn, which the CLI otherwise reports as a plain failure.
-# 7230, not 7200: the countdown floors to whole minutes, so an exact two hours reads "1h 59m" a
-# second after this module loads.
-RESETS_AT = int(time.time()) + 7230
-METER_OPEN = {"rateLimits": {
-    "primary": {"usedPercent": 45, "windowDurationMins": 300, "resetsAt": RESETS_AT},
-    "secondary": {"usedPercent": 7, "windowDurationMins": 10080, "resetsAt": RESETS_AT + 604800},
-    "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
-    "spendControlReached": False, "rateLimitReachedType": None}}
-METER_SPENT = {"rateLimits": {
-    "limitId": "codex",
-    "primary": {"usedPercent": 100, "windowDurationMins": 300, "resetsAt": RESETS_AT},
-    "secondary": {"usedPercent": 88, "windowDurationMins": 10080, "resetsAt": RESETS_AT + 604800},
-    "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
-    "spendControlReached": False, "rateLimitReachedType": "primary"},
-    "rateLimitResetCredits": {"availableCount": 1,
-                              "credits": [{"id": "rc-1", "status": "available", "title": "Full reset"}]}}
+def meter(*, spent: bool, in_seconds: int = 7_230) -> dict:
+    """Two shapes of the CLI's own meter answer, with field names measured from a real read.
+
+    Built at call time, not at import: `unittest discover` loads every module before a suite that then
+    runs for minutes, so a reset time fixed at import falls off its own minute boundary and the
+    countdown copy disagrees with the assertion. 7_230 sits 30 s inside two hours.
+    """
+    at = int(time.time()) + in_seconds
+    limits = {"primary": {"usedPercent": 100 if spent else 45, "windowDurationMins": 300, "resetsAt": at},
+              "secondary": {"usedPercent": 88 if spent else 7, "windowDurationMins": 10080,
+                            "resetsAt": at + 604_800},
+              "credits": {"hasCredits": False, "unlimited": False, "balance": "0"},
+              "spendControlReached": False, "rateLimitReachedType": "primary" if spent else None}
+    if not spent:
+        return {"rateLimits": limits}
+    return {"rateLimits": {"limitId": "codex", **limits},
+            "rateLimitResetCredits": {"availableCount": 1,
+                                      "credits": [{"id": "rc-1", "status": "available", "title": "Full reset"}]}}
 
 
 class FakeJob:
@@ -296,7 +296,7 @@ class TurnCases(unittest.TestCase):
                      {"threadId": "someone-elses-thread", "itemId": "item-9",
                       "command": ["rm", "-rf", "/"]}, lambda **kw: replies.append(kw))
         self.assertEqual(len(replies), 1, "the child is told no, rather than left holding a request")
-        self.assertIsNone(replies[0].get("result"), "no decision of the user's may be spoken for another thread")
+        self.assertIsNone(replies[0].get("result"), "no decision of Lucas's may be spoken for another thread")
         self.assertIn("another conversation", replies[0]["error"]["message"])
         self.assertEqual(turn._pending, {})
 
@@ -450,7 +450,7 @@ class TurnCases(unittest.TestCase):
     def test_a_spent_meter_turn_says_usage_instead_of_a_mystery_failure(self) -> None:
         # This is the sentence the plan owes him: a turn that never ran because usage is out must not
         # arrive as "the turn failed", because that reads like an AIDA bug he has to go and fix.
-        self.pool.connection.replies["account/rateLimits/read"] = METER_SPENT
+        self.pool.connection.replies["account/rateLimits/read"] = meter(spent=True)
         turn = make_turn(self.harness)
         stream = turn.stream(None, [], 1024, lambda event: None)
         turn.receive("turn/completed", {"status": "failed"}, None)
@@ -466,9 +466,10 @@ class TurnCases(unittest.TestCase):
                          "a plan that is out of usage is never retried")
 
     def test_a_meter_the_turn_already_saw_answers_without_a_second_call(self) -> None:
+        spent = meter(spent=True)
         turn = make_turn(self.harness)
         stream = turn.stream(None, [], 1024, lambda event: None)
-        turn.receive("account/rateLimits/updated", {"rateLimits": METER_SPENT["rateLimits"]}, None)
+        turn.receive("account/rateLimits/updated", {"rateLimits": spent["rateLimits"]}, None)
         turn.receive("turn/completed", {"status": "failed"}, None)
         with self.assertRaises(InferenceError) as caught:
             list(stream)
@@ -477,7 +478,7 @@ class TurnCases(unittest.TestCase):
                          "a meter the child already pushed must not be asked for again")
 
     def test_a_meter_with_room_does_not_become_the_explanation(self) -> None:
-        self.pool.connection.replies["account/rateLimits/read"] = METER_OPEN
+        self.pool.connection.replies["account/rateLimits/read"] = meter(spent=False)
         turn = make_turn(self.harness)
         stream = turn.stream(None, [], 1024, lambda event: None)
         turn.receive("turn/completed", {"status": "failed", "error": "the model refused the prompt"}, None)
@@ -487,7 +488,7 @@ class TurnCases(unittest.TestCase):
 
     def test_a_closed_connection_is_not_relaid_as_usage(self) -> None:
         # A dead child has its own cause; the meter is not consulted, even when it would have blamed usage.
-        self.pool.connection.replies["account/rateLimits/read"] = METER_SPENT
+        self.pool.connection.replies["account/rateLimits/read"] = meter(spent=True)
         turn = make_turn(self.harness)
         stream = turn.stream(None, [], 1024, lambda event: None)
         turn._fail("The Codex connection ended")
@@ -498,7 +499,7 @@ class TurnCases(unittest.TestCase):
 
     def test_a_turn_the_cli_refuses_on_a_spent_meter_names_usage(self) -> None:
         connection = self.pool.connection
-        connection.replies["account/rateLimits/read"] = METER_SPENT
+        connection.replies["account/rateLimits/read"] = meter(spent=True)
 
         def refuse(method: str, params: dict | None = None, *, timeout: float | None = None) -> dict:
             connection.calls.append((method, dict(params or {})))
