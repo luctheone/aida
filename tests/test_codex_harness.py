@@ -296,7 +296,7 @@ class TurnCases(unittest.TestCase):
                      {"threadId": "someone-elses-thread", "itemId": "item-9",
                       "command": ["rm", "-rf", "/"]}, lambda **kw: replies.append(kw))
         self.assertEqual(len(replies), 1, "the child is told no, rather than left holding a request")
-        self.assertIsNone(replies[0].get("result"), "no decision of Lucas's may be spoken for another thread")
+        self.assertIsNone(replies[0].get("result"), "no decision of the user's may be spoken for another thread")
         self.assertIn("another conversation", replies[0]["error"]["message"])
         self.assertEqual(turn._pending, {})
 
