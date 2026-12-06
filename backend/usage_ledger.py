@@ -18,6 +18,8 @@ MAX_LINE = 4096
 # Vendor catalog ids carry a slash ("anthropic/claude-4.5-sonnet"). This column is a
 # label in a JSON line, never a path, so the slash is admitted and everything else is not.
 SAFE = re.compile(r"[A-Za-z0-9._:/-]{0,80}\Z")
+# A Codex row id only: `/` and `:` are excluded so a path or a URL cannot be recorded as an account.
+ACCOUNT_ID = re.compile(r"[A-Za-z0-9._-]{1,60}\Z")
 FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens",
           "reasoning_output_tokens", "prompt_chars", "answer_chars", "cost_credits")
 
@@ -72,7 +74,8 @@ class UsageLedger:
     def record(self, *, provider: str, model: Any, outcome: str, elapsed_seconds: Any = None,
                memory_used: Any = False, protected_included: Any = False,
                metrics: dict[str, Any] | None = None, prompt_chars: int = 0,
-               answer_chars: int = 0, notice: Any = None, group: Any = None) -> dict[str, Any]:
+               answer_chars: int = 0, notice: Any = None, group: Any = None,
+               account: Any = None) -> dict[str, Any]:
         row = {"t": round(time.time(), 3), "provider": _clean(provider) or "unknown",
                "model": _clean(model), "outcome": _clean(outcome, 40) or "unknown",
                "elapsed_ms": _count(int(elapsed_seconds * 1000)) if isinstance(elapsed_seconds, (int, float)) and not isinstance(elapsed_seconds, bool) else 0,
@@ -84,6 +87,13 @@ class UsageLedger:
         if kind:
             row["group"] = kind
         source = metrics if isinstance(metrics, dict) else {}
+        # A second Codex row is a second person's subscription, so a turn has to say which row paid for it.
+        # The run's own binding wins over the metrics because a turn that never ran reports no metrics at all,
+        # and a spent-plan failure is the row the reader most needs attributed. Only a minted id qualifies: no slash
+        # and no colon, because a path- or URL-shaped value would carry a username into a log of counts.
+        raw_account = account if isinstance(account, str) and account else source.get("account_id")
+        if isinstance(raw_account, str) and ACCOUNT_ID.match(raw_account):
+            row["account"] = raw_account[:60]
         for target, keys in METRIC_ALIASES:
             row[target] = next((_count(source[key]) for key in keys if source.get(key) is not None), 0)
         # Metered endpoints report a per-request price; a subscription reports nothing.

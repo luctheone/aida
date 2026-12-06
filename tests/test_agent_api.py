@@ -29,6 +29,8 @@ API_KEY = "fixture-key-that-never-reaches-a-real-host-0123456789"
 DESKTOP_TOKEN = "fixture-desktop-token"
 NOTE = "The fixture note says the deploy is on Thursday."
 ANSWER = "Thursday, from the note you shared."
+SPENT_PLAN_NOTICE = ("Codex cannot answer: this plan is out of usage. Your 5-hour limit is spent "
+                     "(100% used), and it resets in 2h 20m.")
 def _window_png():
     """A real one-pixel PNG, built here rather than pasted, so the magic bytes the runner checks for
     are the bytes this file actually produces."""
@@ -96,6 +98,55 @@ class FakeVendor(BaseHTTPRequestHandler):
             turn = text_turn("The fixture woke up late.")
         stream = "".join(f"data: {json.dumps(row)}\n\n" for row in turn) + "data: [DONE]\n\n"
         self._send(200, stream, "text/event-stream")
+
+
+class StubPlanTurn:
+    """The shape a harness turn must have for the run loop: an id, a stream, and an outcome.
+
+    A `notice` reproduces the case the ledger most needs attributed — a plan that is out of usage
+    refuses before it reports any metrics, so the turn that costs nothing is the turn whose row
+    has to be recorded.
+    """
+
+    account_id = "plan-9"
+
+    def __init__(self, notice: str = "") -> None:
+        self.notice = notice
+
+    def native_summary(self):
+        # The snapshot route reads this for every run; a turn holding nothing shared reports that.
+        return None
+
+    def stream(self, provider, messages, output_tokens, emit):
+        if self.notice:
+            raise agent_service.InferenceError(self.notice)
+        yield {"type": "delta", "text": "Stubbed plan answer."}
+        # A different id here proves precedence: the run's own binding wins over whatever the
+        # child reported, because a turn that never ran reports nothing at all.
+        yield {"type": "done", "metrics": {"input_tokens": 1200, "account_id": "plan-other"}}
+
+
+class StubCodex:
+    """Wraps the real account manager and fakes only the two calls a Codex run makes.
+
+    Delegation matters: a stub that has to reimplement the manager would drift from production,
+    and the manager's own teardown (`close`) still has to work on the real object.
+    """
+
+    def __init__(self, real, notice: str = "") -> None:
+        self._real = real
+        self.notice = notice
+        self.asks: list[dict] = []
+
+    def signable(self):
+        return {"ready": True, "rows": [StubPlanTurn.account_id]}
+
+    def turn(self, **kwargs):
+        self.asks.append(kwargs)
+        return StubPlanTurn(self.notice)
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
 
 
 class AgentApiTests(unittest.TestCase):
@@ -343,6 +394,42 @@ class AgentApiTests(unittest.TestCase):
         text = json.dumps(rows)
         for secret in (API_KEY, "When is the deploy", ANSWER):
             self.assertNotIn(secret, text)
+
+    def ledger_rows(self):
+        return [json.loads(line) for line in
+                (self.root / "model-usage.jsonl").read_text().splitlines() if line.strip()]
+
+    def choose_plan(self, notice: str = SPENT_PLAN_NOTICE):
+        real = self.server.codex
+        self.server.codex = StubCodex(real, notice)
+        self.addCleanup(setattr, self.server, "codex", real)
+        code, body = self.request("/api/settings/models", {"workspace_generation": self.generation,
+                                                           "provider": "codex"})
+        self.assertEqual(code, 200, body)
+        return self.server.codex
+
+    def test_a_plan_turn_records_its_own_row(self):
+        # Two plan rows are two people's subscriptions, so a spend line has to say which one paid.
+        codex = self.choose_plan("")
+        started = self.start_run(prompt="Say the thing.")
+        self.wait_state(started["run_id"], "completed")
+        rows = self.ledger_rows()
+        self.assertEqual(len(rows), 1, rows)
+        self.assertEqual([rows[0]["provider"], rows[0]["account"]], ["codex", StubPlanTurn.account_id])
+        self.assertEqual(rows[0]["group"], "plan")
+        self.assertEqual(len(codex.asks), 1)
+
+    def test_a_refused_plan_turn_is_still_attributed(self):
+        # A turn that never reached the model reports no metrics, so only the run's binding can say
+        # whose plan was asked. This is the row he reads after a spent-plan failure.
+        self.choose_plan()
+        started = self.start_run(prompt="Say the thing.")
+        self.wait_state(started["run_id"], "failed")
+        rows = self.ledger_rows()
+        self.assertEqual(len(rows), 1, rows)
+        self.assertEqual(rows[0]["outcome"], "failed")
+        self.assertEqual(rows[0]["account"], StubPlanTurn.account_id)
+        self.assertEqual(rows[0]["input_tokens"], 0)
 
     # -- tools -------------------------------------------------------------
     def test_a_tool_call_reads_the_folder_and_returns_its_text_to_the_model(self):

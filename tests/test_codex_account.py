@@ -3,7 +3,7 @@
 The module spawns `codex app-server` and asks it two read-only JSON-RPC questions. Since 4 December
 the spawn takes an explicit home and refuses to run in `~/.codex` at all, so the cases here are split
 in two: what a row home reports, and the three ways an absent or foreign home is turned away without
-a child ever starting. Nothing here touches the user's plan, credentials or allowance.
+a child ever starting. Nothing here touches the operator's plan, credentials or allowance.
 """
 
 from __future__ import annotations

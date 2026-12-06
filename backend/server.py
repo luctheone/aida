@@ -833,7 +833,8 @@ class AidaServer(ThreadingHTTPServer):
 
     def log_usage(self, responder: str, model: str, outcome: str, *, elapsed: float,
                   metrics: dict[str, Any] | None, memory: dict[str, Any] | None,
-                  prompt_chars: int = 0, answer_chars: int = 0, notice: str = "") -> None:
+                  prompt_chars: int = 0, answer_chars: int = 0, notice: str = "",
+                  account: str = "") -> None:
         """Append counts for one request. A ledger problem must not eat the answer."""
         scope = memory if isinstance(memory, dict) else {}
         # The spend kind is decided now, from the roster that was actually chosen, because an
@@ -847,7 +848,8 @@ class AidaServer(ThreadingHTTPServer):
                                      elapsed_seconds=elapsed, memory_used=scope.get("enabled"),
                                      protected_included=scope.get("sensitive_included"),
                                      metrics=metrics, prompt_chars=prompt_chars,
-                                     answer_chars=answer_chars, notice=notice or None, group=group)
+                                     answer_chars=answer_chars, notice=notice or None, group=group,
+                                     account=account)
         except (ValueError, OSError):
             with self.guard:
                 self.models_notice = "Token usage could not be recorded; check the private data folder permissions."
@@ -2295,7 +2297,10 @@ class AidaHandler(BaseHTTPRequestHandler):
                                        {"stopped": "cancelled"}.get(state, state),
                                        elapsed=(run.finished_at or time.monotonic()) - run.started_at,
                                        metrics=run.usage, memory=memory, prompt_chars=len(run.prompt),
-                                       answer_chars=len(run.answer), notice=run.error))
+                                       answer_chars=len(run.answer), notice=run.error,
+                                       # The run's own binding, so a turn that never reached its model —
+                                       # the spent-plan case — still says whose plan it was asked of.
+                                       account=run.account_id))
                 server.last_activity = time.monotonic()
         except Exception:
             job.cancel()
